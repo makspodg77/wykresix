@@ -20,6 +20,11 @@ security:
             lazy: true
             provider: app_user_provider
             user_checker_on_refresh: true
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                default_target_path: app_home
+                enable_csrf: true
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -29,5 +34,5 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/(login|reset-password)(/|$), roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: IS_AUTHENTICATED }

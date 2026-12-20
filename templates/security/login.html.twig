@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Logowanie{% endblock %}
+
+{% block body %}
+    <form method="post">
+        {% if error %}
+            <div class="alert alert-danger">Nieprawidłowy e-mail lub hasło</div>
+        {% endif %}
+
+        <h1>Logowanie</h1>
+        <label for="username">E-mail</label>
+        <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus>
+        <label for="password">Hasło</label>
+        <input type="password" name="_password" id="password" autocomplete="current-password" required>
+        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+        <button type="submit">Zaloguj</button>
+    </form>
+{% endblock %}
