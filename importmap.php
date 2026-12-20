@@ -28,4 +28,5 @@ return [
     '@hotwired/turbo' => ['version' => '8.0.23'],
     '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
     'app' => ['path' => './assets/app.js', 'entrypoint' => true],
+    'echarts/dist/echarts.esm.min.mjs' => ['version' => '6.1.0'],
 ];
