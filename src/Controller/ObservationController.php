@@ -28,9 +28,9 @@ class ObservationController extends AbstractController
         $errors = [];
         foreach ($input->observations as $studentId => $grade) {
             if (!isset($observations[$studentId])) {
-                $errors[$studentId] = 'Uczeń nie jest przypisany do tej kategorii.';
+                $errors[$studentId] = 'not_assigned';
             } elseif (null !== $grade && ($grade < 0 || $grade > $category->getMaxScore())) {
-                $errors[$studentId] = \sprintf('Obserwacja musi być od 0 do %s.', $category->getMaxScore());
+                $errors[$studentId] = 'out_of_range';
             }
         }
 
