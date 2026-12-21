@@ -7,3 +7,4 @@ framework:
             - logout
             - switch_user
             - chart
+            - observations
