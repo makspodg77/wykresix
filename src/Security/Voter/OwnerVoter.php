@@ -14,16 +14,23 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 final class OwnerVoter extends Voter
 {
     public const OWNER = 'OWNER';
+    public const VIEW = 'VIEW';
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return self::OWNER === $attribute && ($subject instanceof Category || $subject instanceof Chart);
+        return (self::OWNER === $attribute && ($subject instanceof Category || $subject instanceof Chart))
+            || (self::VIEW === $attribute && $subject instanceof Category);
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         $category = $subject instanceof Chart ? $subject->getCategory() : $subject;
 
-        return $category->getUser() === $token->getUser();
+        if ($category->getUser() === $token->getUser()) {
+            return true;
+        }
+
+        return self::VIEW === $attribute
+            && $category->getObservations()->exists(static fn ($key, $observation) => $observation->getUser() === $token->getUser());
     }
 }
