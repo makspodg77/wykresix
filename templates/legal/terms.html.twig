@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Regulamin: Wykresix{% endblock %}
+
+{% block body %}
+    <main class="mobile-screen mobile-screen--compact legal-content">
+        {% if app.user %}
+            <a href="{{ path('app_home') }}" class="back-link">&larr; Powrót do panelu</a>
+        {% else %}
+            <a href="{{ path('app_register') }}" class="back-link">&larr; Powrót do rejestracji</a>
+        {% endif %}
+
+        <h1 class="page-title">Regulamin serwisu Wykresix</h1>
+
+        <h2>1. Postanowienia ogólne</h2>
+        <p>Wykresix to aplikacja webowa służąca do wprowadzania wyników, tworzenia wykresów oraz śledzenia postępów w nauce przez nauczycieli i uczniów.</p>
+
+        <h2>2. Konta użytkowników</h2>
+        <ul>
+            <li>Rejestracja wymaga podania imienia, nazwiska, unikalnego adresu e-mail (będącego loginem), silnego hasła oraz wyboru typu konta (nauczyciel lub dziecko / uczeń).</li>
+            <li>W przypadku osób niepełnoletnich założenie konta powinno odbywać się za wiedzą i zgodą rodzica lub opiekuna prawnego bądź nauczyciela prowadzącego zajęcia.</li>
+            <li>Użytkownik odpowiada za poprawność wprowadzanych danych oraz zachowanie poufności swojego hasła.</li>
+        </ul>
+
+        <h2>3. Usunięcie konta</h2>
+        <p>Każdy zalogowany użytkownik może w dowolnym momencie usunąć swoje konto w zakładce Konto. Usunięcie konta powoduje natychmiastowe usunięcie z bazy danych wszystkich powiązanych z nim danych.</p>
+    </main>
+{% endblock %}

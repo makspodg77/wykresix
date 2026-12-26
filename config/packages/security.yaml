@@ -9,7 +9,6 @@ security:
         app_user_provider:
             entity:
                 class: App\Entity\User
-                property: email
 
     firewalls:
         dev:
@@ -25,6 +24,9 @@ security:
                 check_path: app_login
                 default_target_path: app_home
                 enable_csrf: true
+            logout:
+                target: app_login
+                enable_csrf: true
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -34,5 +36,5 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        - { path: ^/(login|reset-password)(/|$), roles: PUBLIC_ACCESS }
+        - { path: ^/(login|register|reset-password|terms|privacy)(/|$), roles: PUBLIC_ACCESS }
         - { path: ^/, roles: IS_AUTHENTICATED }

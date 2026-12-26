@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Konto: Wykresix{% endblock %}
+
+{% block topbar %}{% endblock %}
+
+{% block body %}
+    <main class="mobile-screen mobile-screen--compact">
+        <header class="account-header">
+            <a href="{{ path('app_home') }}" class="icon-back-btn" aria-label="Powrót do panelu">&larr;</a>
+            <h1 class="account-header-title">Konto</h1>
+        </header>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success" role="status">{{ message }}</div>
+        {% endfor %}
+
+        <section class="account-identity" aria-label="Informacje o koncie">
+            <p class="account-email">{{ app.user.email }}</p>
+            <p class="account-meta">
+                <span class="account-role-dot {{ is_granted('ROLE_TEACHER') ? 'account-role-dot--teacher' : 'account-role-dot--student' }}" aria-hidden="true"></span>
+                {{ is_granted('ROLE_TEACHER') ? 'Nauczyciel' : 'Uczeń' }} &middot; {{ app.user.firstName }} {{ app.user.lastName }}
+            </p>
+        </section>
+
+        <details class="action-accordion"{{ (changePasswordForm.vars.submitted and not changePasswordForm.vars.valid) ? ' open' }}>
+            <summary class="action-summary">Zmień hasło</summary>
+            <div class="action-accordion-body">
+                {{ form_start(changePasswordForm, {attr: {class: 'stack-form', novalidate: 'novalidate'}}) }}
+                    <div class="field-group {{ not changePasswordForm.currentPassword.vars.valid ? 'field-group--invalid' }}">
+                        {{ form_label(changePasswordForm.currentPassword, null, {label_attr: {class: 'field-label'}}) }}
+                        {{ form_widget(changePasswordForm.currentPassword, {attr: {class: 'field-input', placeholder: '••••••••'}}) }}
+                        <div class="field-errors">{{ form_errors(changePasswordForm.currentPassword) }}</div>
+                    </div>
+
+                    <div class="field-group {{ not changePasswordForm.plainPassword.first.vars.valid ? 'field-group--invalid' }}" data-controller="password-strength">
+                        {{ form_label(changePasswordForm.plainPassword.first, null, {label_attr: {class: 'field-label'}}) }}
+                        {{ form_widget(changePasswordForm.plainPassword.first, {attr: {class: 'field-input', placeholder: '••••••••', 'data-password-strength-target': 'input', 'data-action': 'input->password-strength#update'}}) }}
+                        <div class="pwd-meter" aria-hidden="true">
+                            <div class="pwd-meter-fill" data-password-strength-target="bar" data-score="0"></div>
+                        </div>
+                        <ul class="pwd-checklist" aria-label="Wymagania dotyczące hasła">
+                            <li class="pwd-rule" data-password-strength-target="length">Co najmniej 8 znaków</li>
+                            <li class="pwd-rule" data-password-strength-target="classes">Mała i wielka litera oraz cyfra lub znak specjalny</li>
+                            <li class="pwd-rule" data-password-strength-target="variety">Bez powtarzania tych samych znaków</li>
+                            <li class="pwd-rule" data-password-strength-target="common">Nie jest popularnym słowem (np. Haslo123!)</li>
+                        </ul>
+                        <div class="field-errors">
+                            {{ form_errors(changePasswordForm.plainPassword.first) }}
+                            {{ form_errors(changePasswordForm.plainPassword) }}
+                        </div>
+                    </div>
+
+                    <div class="field-group {{ not changePasswordForm.plainPassword.second.vars.valid ? 'field-group--invalid' }}">
+                        {{ form_label(changePasswordForm.plainPassword.second, null, {label_attr: {class: 'field-label'}}) }}
+                        {{ form_widget(changePasswordForm.plainPassword.second, {attr: {class: 'field-input', placeholder: '••••••••'}}) }}
+                        <div class="field-errors">{{ form_errors(changePasswordForm.plainPassword.second) }}</div>
+                    </div>
+                    {% do changePasswordForm.plainPassword.setRendered() %}
+
+                    <button type="submit" class="btn btn-green btn-block">Zapisz nowe hasło</button>
+                {{ form_end(changePasswordForm) }}
+            </div>
+        </details>
+
+        <details class="danger-accordion"{{ (deleteForm.vars.submitted and not deleteForm.vars.valid) ? ' open' }}>
+            <summary class="danger-summary">Usuń konto wraz z danymi</summary>
+            <div class="danger-accordion-body">
+                <p class="danger-desc">
+                    {% if is_granted('ROLE_TEACHER') %}
+                        Operacja natychmiast i trwale usunie Twoje konto nauczyciela oraz wszystkie utworzone diagnozy, wyniki, oceny diagnoz i wykresy.
+                    {% else %}
+                        Operacja natychmiast i trwale usunie Twoje konto ucznia oraz wszystkie przypisane do Ciebie wyniki i oceny diagnoz.
+                    {% endif %}
+                </p>
+
+                {{ form_start(deleteForm, {attr: {class: 'stack-form', novalidate: 'novalidate'}}) }}
+                    <div class="field-group {{ not deleteForm.currentPassword.vars.valid ? 'field-group--invalid' }}">
+                        {{ form_label(deleteForm.currentPassword, null, {label_attr: {class: 'field-label'}}) }}
+                        {{ form_widget(deleteForm.currentPassword, {attr: {class: 'field-input', placeholder: '••••••••'}}) }}
+                        <div class="field-errors">{{ form_errors(deleteForm.currentPassword) }}</div>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="consent-row">
+                            {{ form_widget(deleteForm.confirmDeletion, {attr: {class: 'consent-checkbox'}}) }}
+                            <label for="{{ deleteForm.confirmDeletion.vars.id }}" class="consent-label">
+                                {{ deleteForm.confirmDeletion.vars.label }}
+                            </label>
+                        </div>
+                        <div class="field-errors">{{ form_errors(deleteForm.confirmDeletion) }}</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger">Usuń konto wraz z danymi</button>
+                {{ form_end(deleteForm) }}
+            </div>
+        </details>
+
+        <div class="auth-actions">
+            <form method="post" action="{{ path('_logout_main') }}" class="auth-submit-row">
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                <button type="submit" class="btn btn-primary btn-auth-submit">Wyloguj</button>
+            </form>
+        </div>
+    </main>
+{% endblock %}

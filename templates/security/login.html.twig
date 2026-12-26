@@ -1,20 +1,65 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Logowanie{% endblock %}
+{% block title %}Logowanie: Wykresix{% endblock %}
 
 {% block body %}
-    <form method="post">
+    <main class="mobile-screen">
+        <h1 class="brand-heading">Wykresi<span class="brand-heading-accent">x</span></h1>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success" role="status">{{ message }}</div>
+        {% endfor %}
+
         {% if error %}
-            <div class="alert alert-danger">Nieprawidłowy e-mail lub hasło</div>
+            <div class="alert alert-danger" role="alert">Nieprawidłowy login (e-mail) lub hasło.</div>
         {% endif %}
 
-        <h1>Logowanie</h1>
-        <label for="username">E-mail</label>
-        <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus>
-        <label for="password">Hasło</label>
-        <input type="password" name="_password" id="password" autocomplete="current-password" required>
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+        <form method="post" class="auth-form">
+            <div class="field-group">
+                <label for="username" class="field-label">Login (e-mail)</label>
+                <input
+                    type="email"
+                    value="{{ last_username }}"
+                    name="_username"
+                    id="username"
+                    class="field-input"
+                    placeholder="imie.nazwisko@szkola.pl"
+                    autocomplete="email"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    required
+                    autofocus
+                >
+            </div>
 
-        <button type="submit">Zaloguj</button>
-    </form>
+            <div class="field-group">
+                <label for="password" class="field-label">Hasło</label>
+                <input
+                    type="password"
+                    name="_password"
+                    id="password"
+                    class="field-input"
+                    placeholder="••••••••"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <div class="inline-action-row">
+                <a href="{{ path('app_forgot_password_request') }}" class="text-link">Nie pamiętam hasła</a>
+            </div>
+
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+            <div class="auth-actions">
+                <div class="auth-submit-row">
+                    <button type="submit" class="btn btn-primary btn-auth-submit">Zaloguj</button>
+                </div>
+
+                <p class="auth-footer-link">
+                    <a href="{{ path('app_register') }}" class="text-link">Nie masz konta? Zarejestruj się &rarr;</a>
+                </p>
+            </div>
+        </form>
+    </main>
 {% endblock %}

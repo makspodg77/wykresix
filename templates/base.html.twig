@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="pl">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <title>{% block title %}Wykresix{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><rect width=%22128%22 height=%22128%22 rx=%2228%22 fill=%22%230b5cab%22/><path d=%22M24 92 L52 60 L76 76 L104 36%22 stroke=%22%234ade80%22 stroke-width=%2214%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
         {% block stylesheets %}
         {% endblock %}
 
@@ -20,6 +20,26 @@
         {% endif %}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        <div class="app-viewport">
+            {% block topbar %}
+                {% if app.user %}
+                    <header class="app-topbar">
+                        <div class="topbar-brand-group">
+                            <a href="{{ path('app_home') }}" class="topbar-brand">Wykresi<span class="topbar-brand-accent">x</span></a>
+                            {% if is_granted('ROLE_TEACHER') %}
+                                <span class="role-badge role-badge--teacher">Nauczyciel</span>
+                            {% else %}
+                                <span class="role-badge role-badge--student">Uczeń</span>
+                            {% endif %}
+                        </div>
+                        <nav class="topbar-nav" aria-label="Nawigacja konta">
+                            <a href="{{ path('app_account') }}" class="topbar-link">Konto</a>
+                        </nav>
+                    </header>
+                {% endif %}
+            {% endblock %}
+
+            {% block body %}{% endblock %}
+        </div>
     </body>
 </html>

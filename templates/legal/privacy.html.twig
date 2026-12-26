@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Polityka prywatności i cookies: Wykresix{% endblock %}
+
+{% block body %}
+    <main class="mobile-screen mobile-screen--compact legal-content">
+        {% if app.user %}
+            <a href="{{ path('app_home') }}" class="back-link">&larr; Powrót do panelu</a>
+        {% else %}
+            <a href="{{ path('app_register') }}" class="back-link">&larr; Powrót do rejestracji</a>
+        {% endif %}
+
+        <h1 class="page-title">Polityka prywatności i plików cookies</h1>
+
+        <h2>1. Zakres przetwarzanych danych</h2>
+        <p>Serwis przetwarza wyłącznie dane niezbędne do działania konta: imię, nazwisko, adres e-mail, skrót (hasz) hasła, wybraną rolę oraz dane edukacyjne (diagnozy, wyniki i wykresy). Pliki źródłowe importowane przez użytkownika nie są przechowywane po zakończeniu importu.</p>
+
+        <h2>2. Ochrona danych uczniów i osób niepełnoletnich</h2>
+        <p>Dane uczniów są widoczne wyłącznie dla uprawnionych użytkowników powiązanych z daną diagnozą. Aplikacja nie przekazuje danych zewnętrznym podmiotom ani zewnętrznym interfejsom API.</p>
+
+        <h2>3. Prawo do usunięcia danych</h2>
+        <p>Użytkownik może w każdej chwili samodzielnie usunąć swoje konto wraz ze wszystkimi przypisanymi danymi w ustawieniach konta. Dane są usuwane z bazy natychmiast po potwierdzeniu operacji.</p>
+
+        <h2 id="cookies">4. Pliki cookies</h2>
+        <p>Aplikacja wykorzystuje wyłącznie niezbędne techniczne pliki cookies służące do utrzymania bezpiecznej sesji zalogowanego użytkownika oraz ochrony formularzy przed fałszowaniem żądań (CSRF).</p>
+    </main>
+{% endblock %}

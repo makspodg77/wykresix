@@ -1,12 +1,49 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Reset your password{% endblock %}
+{% block title %}Ustaw nowe hasło: Wykresix{% endblock %}
+
+{% block topbar %}{% endblock %}
 
 {% block body %}
-    <h1>Reset your password</h1>
+    <main class="mobile-screen mobile-screen--compact">
+        <header class="account-header">
+            <a href="{{ path('app_login') }}" class="icon-back-btn" aria-label="Powrót do logowania">&larr;</a>
+            <h1 class="account-header-title">Ustaw nowe hasło</h1>
+        </header>
 
-    {{ form_start(resetForm) }}
-        {{ form_row(resetForm.plainPassword) }}
-        <button class="btn btn-primary">Reset password</button>
-    {{ form_end(resetForm) }}
+        <p class="screen-subtitle">Wprowadź i potwierdź nowe hasło do swojego konta.</p>
+
+        {{ form_start(resetForm, {attr: {class: 'auth-form', novalidate: 'novalidate'}}) }}
+            <div class="field-group {{ not resetForm.plainPassword.first.vars.valid ? 'field-group--invalid' }}" data-controller="password-strength">
+                {{ form_label(resetForm.plainPassword.first, null, {label_attr: {class: 'field-label'}}) }}
+                {{ form_widget(resetForm.plainPassword.first, {attr: {class: 'field-input', placeholder: '••••••••', autofocus: 'autofocus', 'data-password-strength-target': 'input', 'data-action': 'input->password-strength#update'}}) }}
+                <div class="pwd-meter" aria-hidden="true">
+                    <div class="pwd-meter-fill" data-password-strength-target="bar" data-score="0"></div>
+                </div>
+                <ul class="pwd-checklist" aria-label="Wymagania dotyczące hasła">
+                    <li class="pwd-rule" data-password-strength-target="length">Co najmniej 8 znaków</li>
+                    <li class="pwd-rule" data-password-strength-target="classes">Mała i wielka litera oraz cyfra lub znak specjalny</li>
+                    <li class="pwd-rule" data-password-strength-target="variety">Bez powtarzania tych samych znaków</li>
+                    <li class="pwd-rule" data-password-strength-target="common">Nie jest popularnym słowem (np. Haslo123!)</li>
+                </ul>
+                <div class="field-errors">
+                    {{ form_errors(resetForm.plainPassword.first) }}
+                    {{ form_errors(resetForm.plainPassword) }}
+                </div>
+            </div>
+
+            <div class="field-group {{ not resetForm.plainPassword.second.vars.valid ? 'field-group--invalid' }}">
+                {{ form_label(resetForm.plainPassword.second, null, {label_attr: {class: 'field-label'}}) }}
+                {{ form_widget(resetForm.plainPassword.second, {attr: {class: 'field-input', placeholder: '••••••••'}}) }}
+                <div class="field-errors">{{ form_errors(resetForm.plainPassword.second) }}</div>
+            </div>
+            {% do resetForm.plainPassword.setRendered() %}
+
+            <div class="auth-actions">
+                <div class="auth-submit-row">
+                    <button type="submit" class="btn btn-green btn-auth-submit">Zapisz nowe hasło</button>
+                </div>
+            </div>
+        {{ form_end(resetForm) }}
+    </main>
 {% endblock %}

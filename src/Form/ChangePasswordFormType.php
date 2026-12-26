@@ -2,20 +2,36 @@
 
 namespace App\Form;
 
+use App\Validator\StrongPassword;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
 use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\NotCompromisedPassword;
-use Symfony\Component\Validator\Constraints\PasswordStrength;
+use Symfony\Component\Validator\Constraints\Sequentially;
 
 class ChangePasswordFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        if ($options['require_current_password']) {
+            $builder->add('currentPassword', PasswordType::class, [
+                'mapped' => false,
+                'label' => 'Aktualne hasło',
+                'attr' => [
+                    'autocomplete' => 'current-password',
+                ],
+                'constraints' => [
+                    new Sequentially([
+                        new NotBlank(message: 'Podaj aktualne hasło.'),
+                        new UserPassword(message: 'Podane aktualne hasło jest nieprawidłowe.'),
+                    ]),
+                ],
+            ]);
+        }
+
         $builder
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
@@ -25,27 +41,19 @@ class ChangePasswordFormType extends AbstractType
                     ],
                 ],
                 'first_options' => [
+                    'label' => 'Nowe hasło',
+                    'help' => 'Co najmniej 8 znaków, w tym mała i wielka litera oraz cyfra lub znak specjalny.',
                     'constraints' => [
-                        new NotBlank(
-                            message: 'Please enter a password',
+                        new StrongPassword(
+                            blankMessage: 'Podaj nowe hasło.',
+                            userEmail: $options['user_email'],
                         ),
-                        new Length(
-                            min: 12,
-                            minMessage: 'Your password should be at least {{ limit }} characters',
-                            // max length allowed by Symfony for security reasons
-                            max: 4096,
-                        ),
-                        new PasswordStrength(),
-                        new NotCompromisedPassword(),
                     ],
-                    'label' => 'New password',
                 ],
                 'second_options' => [
-                    'label' => 'Repeat Password',
+                    'label' => 'Powtórz nowe hasło',
                 ],
-                'invalid_message' => 'The password fields must match.',
-                // Instead of being set onto the object directly,
-                // this is read and encoded in the controller
+                'invalid_message' => 'Podane hasła muszą być identyczne.',
                 'mapped' => false,
             ])
         ;
@@ -53,6 +61,11 @@ class ChangePasswordFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([]);
+        $resolver->setDefaults([
+            'user_email' => null,
+            'require_current_password' => false,
+        ]);
+        $resolver->setAllowedTypes('user_email', ['null', 'string']);
+        $resolver->setAllowedTypes('require_current_password', ['bool']);
     }
 }

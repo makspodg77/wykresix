@@ -1,11 +1,32 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Password Reset Email Sent{% endblock %}
+{% block title %}Sprawdź pocztę: Wykresix{% endblock %}
+
+{% block topbar %}{% endblock %}
 
 {% block body %}
-    <p>
-        If an account matching your email exists, then an email was just sent that contains a link that you can use to reset your password.
-        This link will expire in {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
-    </p>
-    <p>If you don't receive an email please check your spam folder or <a href="{{ path('app_forgot_password_request') }}">try again</a>.</p>
+    <main class="mobile-screen mobile-screen--compact">
+        <header class="account-header">
+            <a href="{{ path('app_login') }}" class="icon-back-btn" aria-label="Powrót do logowania">&larr;</a>
+            <h1 class="account-header-title">Sprawdź pocztę</h1>
+        </header>
+
+        <section class="info-card info-card--student">
+            <p style="margin: 0;">
+                Jeśli konto z podanym adresem e-mail istnieje, wysłaliśmy na nie wiadomość z linkiem do ustawienia nowego hasła.
+                Link wygaśnie za {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+            </p>
+        </section>
+
+        <p class="screen-subtitle">
+            Nie widzisz wiadomości? Sprawdź folder Spam albo
+            <a href="{{ path('app_forgot_password_request') }}" class="text-link">wyślij link ponownie</a>.
+        </p>
+
+        <div class="auth-actions">
+            <div class="auth-submit-row">
+                <a href="{{ path('app_login') }}" class="btn btn-primary btn-auth-submit">Wróć do logowania</a>
+            </div>
+        </div>
+    </main>
 {% endblock %}

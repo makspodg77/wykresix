@@ -1,22 +1,38 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Reset your password{% endblock %}
+{% block title %}Nie pamiętam hasła: Wykresix{% endblock %}
+
+{% block topbar %}{% endblock %}
 
 {% block body %}
-    {% for flash_error in app.flashes('reset_password_error') %}
-        <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
-    {% endfor %}
-    <h1>Reset your password</h1>
+    <main class="mobile-screen mobile-screen--compact">
+        <header class="account-header">
+            <a href="{{ path('app_login') }}" class="icon-back-btn" aria-label="Powrót do logowania">&larr;</a>
+            <h1 class="account-header-title">Nie pamiętam hasła</h1>
+        </header>
 
-    {{ form_start(requestForm) }}
-        {{ form_row(requestForm.email) }}
-        <div>
-            <small>
-                Enter your email address, and we will send you a
-                link to reset your password.
-            </small>
-        </div>
+        <p class="screen-subtitle">Podaj login (e-mail) przypisany do konta, a wyślemy link do ustawienia nowego hasła.</p>
 
-        <button class="btn btn-primary">Send password reset email</button>
-    {{ form_end(requestForm) }}
+        {% for flash_error in app.flashes('reset_password_error') %}
+            <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+        {% endfor %}
+
+        {{ form_start(requestForm, {attr: {class: 'auth-form', novalidate: 'novalidate'}}) }}
+            <div class="field-group {{ not requestForm.email.vars.valid ? 'field-group--invalid' }}">
+                {{ form_label(requestForm.email, null, {label_attr: {class: 'field-label'}}) }}
+                {{ form_widget(requestForm.email, {attr: {class: 'field-input', autofocus: 'autofocus', autocapitalize: 'none', spellcheck: 'false'}}) }}
+                <div class="field-errors">{{ form_errors(requestForm.email) }}</div>
+            </div>
+
+            <div class="auth-actions">
+                <div class="auth-submit-row">
+                    <button type="submit" class="btn btn-primary btn-auth-submit">Wyślij link</button>
+                </div>
+
+                <p class="auth-footer-link">
+                    <a href="{{ path('app_login') }}" class="text-link">Pamiętasz hasło? Zaloguj się &rarr;</a>
+                </p>
+            </div>
+        {{ form_end(requestForm) }}
+    </main>
 {% endblock %}

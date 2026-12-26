@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rejestracja: Wykresix{% endblock %}
+
+{% block body %}
+    <main class="mobile-screen mobile-screen--compact">
+        <a href="{{ path('app_login') }}" class="back-link">&larr; Powrót do logowania</a>
+
+        <h1 class="brand-heading brand-heading--tight">Wykresi<span class="brand-heading-accent">x</span></h1>
+        <p class="screen-subtitle">Załóż konto ucznia lub nauczyciela</p>
+
+        {{ form_start(registrationForm, {attr: {class: 'auth-form', novalidate: 'novalidate'}}) }}
+            {% if registrationForm.vars.errors|length > 0 %}
+                <div class="alert alert-danger" role="alert">
+                    {{ form_errors(registrationForm) }}
+                </div>
+            {% endif %}
+
+            <fieldset class="role-fieldset">
+                <legend class="field-label">{{ registrationForm.role.vars.label }}</legend>
+                <div class="role-grid">
+                    {% for choice in registrationForm.role %}
+                        {% set roleKey = choice.vars.value|lower %}
+                        <label class="role-card role-card--{{ roleKey }}" for="{{ choice.vars.id }}">
+                            {{ form_widget(choice, {attr: {class: 'role-radio-input'}}) }}
+                            <span class="role-card-body">
+                                <span class="role-card-title">{{ choice.vars.label }}</span>
+                                <span class="role-card-desc">
+                                    {% if roleKey == 'student' %}
+                                        Sprawdzaj swoje wyniki
+                                    {% else %}
+                                        Twórz diagnozy i wykresy
+                                    {% endif %}
+                                </span>
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+                <div class="field-errors">{{ form_errors(registrationForm.role) }}</div>
+                {% do registrationForm.role.setRendered() %}
+            </fieldset>
+
+            <div class="field-group {{ not registrationForm.firstName.vars.valid ? 'field-group--invalid' }}">
+                {{ form_label(registrationForm.firstName, null, {label_attr: {class: 'field-label'}}) }}
+                {{ form_widget(registrationForm.firstName, {attr: {class: 'field-input'}}) }}
+                <div class="field-errors">{{ form_errors(registrationForm.firstName) }}</div>
+            </div>
+
+            <div class="field-group {{ not registrationForm.lastName.vars.valid ? 'field-group--invalid' }}">
+                {{ form_label(registrationForm.lastName, null, {label_attr: {class: 'field-label'}}) }}
+                {{ form_widget(registrationForm.lastName, {attr: {class: 'field-input'}}) }}
+                <div class="field-errors">{{ form_errors(registrationForm.lastName) }}</div>
+            </div>
+
+            <div class="field-group {{ not registrationForm.email.vars.valid ? 'field-group--invalid' }}">
+                {{ form_label(registrationForm.email, null, {label_attr: {class: 'field-label'}}) }}
+                {{ form_widget(registrationForm.email, {attr: {class: 'field-input'}}) }}
+                <div class="field-errors">{{ form_errors(registrationForm.email) }}</div>
+            </div>
+
+            <div class="field-group {{ not registrationForm.plainPassword.first.vars.valid ? 'field-group--invalid' }}" data-controller="password-strength">
+                {{ form_label(registrationForm.plainPassword.first, null, {label_attr: {class: 'field-label'}}) }}
+                {{ form_widget(registrationForm.plainPassword.first, {attr: {class: 'field-input', placeholder: '••••••••', 'data-password-strength-target': 'input', 'data-action': 'input->password-strength#update'}}) }}
+                <div class="pwd-meter" aria-hidden="true">
+                    <div class="pwd-meter-fill" data-password-strength-target="bar" data-score="0"></div>
+                </div>
+                <ul class="pwd-checklist" aria-label="Wymagania dotyczące hasła">
+                    <li class="pwd-rule" data-password-strength-target="length">Co najmniej 8 znaków</li>
+                    <li class="pwd-rule" data-password-strength-target="classes">Mała i wielka litera oraz cyfra lub znak specjalny</li>
+                    <li class="pwd-rule" data-password-strength-target="variety">Bez powtarzania tych samych znaków</li>
+                    <li class="pwd-rule" data-password-strength-target="common">Nie jest popularnym słowem (np. Haslo123!)</li>
+                </ul>
+                <div class="field-errors">
+                    {{ form_errors(registrationForm.plainPassword.first) }}
+                    {{ form_errors(registrationForm.plainPassword) }}
+                </div>
+            </div>
+
+            <div class="field-group {{ not registrationForm.plainPassword.second.vars.valid ? 'field-group--invalid' }}">
+                {{ form_label(registrationForm.plainPassword.second, null, {label_attr: {class: 'field-label'}}) }}
+                {{ form_widget(registrationForm.plainPassword.second, {attr: {class: 'field-input', placeholder: '••••••••'}}) }}
+                <div class="field-errors">{{ form_errors(registrationForm.plainPassword.second) }}</div>
+            </div>
+            {% do registrationForm.plainPassword.setRendered() %}
+
+            <div class="consents-box">
+                <div class="consent-item">
+                    <div class="consent-row">
+                        {{ form_widget(registrationForm.acceptTerms, {attr: {class: 'consent-checkbox'}}) }}
+                        <label for="{{ registrationForm.acceptTerms.vars.id }}" class="consent-label">
+                            Akceptuję <a href="{{ path('app_terms') }}" class="text-link">regulamin serwisu</a>
+                        </label>
+                    </div>
+                    <div class="field-errors">{{ form_errors(registrationForm.acceptTerms) }}</div>
+                </div>
+
+                <div class="consent-item">
+                    <div class="consent-row">
+                        {{ form_widget(registrationForm.acceptPrivacy, {attr: {class: 'consent-checkbox'}}) }}
+                        <label for="{{ registrationForm.acceptPrivacy.vars.id }}" class="consent-label">
+                            Akceptuję <a href="{{ path('app_privacy') }}" class="text-link">politykę prywatności</a>
+                        </label>
+                    </div>
+                    <div class="field-errors">{{ form_errors(registrationForm.acceptPrivacy) }}</div>
+                </div>
+
+                <div class="consent-item">
+                    <div class="consent-row">
+                        {{ form_widget(registrationForm.acceptCookies, {attr: {class: 'consent-checkbox'}}) }}
+                        <label for="{{ registrationForm.acceptCookies.vars.id }}" class="consent-label">
+                            Akceptuję niezbędne <a href="{{ path('app_privacy') }}#cookies" class="text-link">pliki cookies</a>
+                        </label>
+                    </div>
+                    <div class="field-errors">{{ form_errors(registrationForm.acceptCookies) }}</div>
+                </div>
+            </div>
+
+            <div class="auth-actions">
+                <div class="auth-submit-row">
+                    <button type="submit" class="btn btn-green btn-auth-submit">Załóż konto</button>
+                </div>
+
+                <p class="auth-footer-link">
+                    <a href="{{ path('app_login') }}" class="text-link">Masz już konto? Zaloguj się &rarr;</a>
+                </p>
+            </div>
+        {{ form_end(registrationForm) }}
+    </main>
+{% endblock %}
