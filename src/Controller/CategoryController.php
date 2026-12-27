@@ -3,13 +3,13 @@
 namespace App\Controller;
 
 use App\Dto\CategoryInput;
+use App\Dto\DeleteCategoryInput;
 use App\Entity\Category;
 use App\Entity\Subject;
 use App\Security\Voter\OwnerVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -24,13 +24,11 @@ class CategoryController extends AbstractController
     {
     }
 
-
     #[Route('/new', name: 'app_category_new_form', methods: ['GET'])]
     public function newForm(): Response
     {
         return $this->form(null);
     }
-
 
     #[Route('/{id}/edit', name: 'app_category_edit_form', methods: ['GET'])]
     #[IsGranted(OwnerVoter::OWNER, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
@@ -50,7 +48,6 @@ class CategoryController extends AbstractController
         return $this->save($category, $input, Response::HTTP_CREATED);
     }
 
-
     #[Route('/{id}', methods: ['PUT'])]
     #[IsCsrfTokenValid('category', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
@@ -63,12 +60,8 @@ class CategoryController extends AbstractController
     #[Route('/{id}', methods: ['DELETE'])]
     #[IsCsrfTokenValid('category', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
-    public function delete(Category $category, Request $request): JsonResponse
+    public function delete(Category $category, #[MapRequestPayload] DeleteCategoryInput $input): JsonResponse
     {
-        if (true !== ($request->getPayload()->all()['confirm'] ?? null)) {
-            return $this->error('confirm', 'Potwierdź usunięcie diagnozy.');
-        }
-
         $this->em->remove($category);
         $this->em->flush();
 

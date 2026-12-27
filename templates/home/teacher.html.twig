@@ -15,7 +15,7 @@
         {% else %}
             <table class="diagnosis-table">
                 <thead>
-                <tr><th>Nazwa</th><th>Przedmiot</th><th>Data testu</th><th>Liczba wyników</th></tr>
+                <tr><th>Nazwa</th><th>Przedmiot</th><th>Data testu</th><th>Liczba wyników</th></tr><th>Wyniki</th>
                 </thead>
                 <tbody>
                 {% for category in categories %}
@@ -24,6 +24,7 @@
                         <td data-label="Przedmiot">{{ category.subject.name }}</td>
                         <td data-label="Data testu">{{ category.testDate|date('d.m.Y') }}</td>
                         <td data-label="Liczba wyników">{{ category.observations|filter(o => o.grade is not null)|length }}</td>
+                        <td data-label="Wyniki"><a class="text-link" href="{{ path('app_diagnosis_show', {id: category.id}) }}">Zobacz</a></td>
                     </tr>
                 {% endfor %}
                 </tbody>

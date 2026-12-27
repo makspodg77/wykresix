@@ -19,4 +19,10 @@ class LegalController extends AbstractController
     {
         return $this->render('legal/privacy.html.twig');
     }
+
+    #[Route('/privacy/cookies', name: 'app_cookies', methods: ['GET'])]
+    public function cookies(): Response
+    {
+        return $this->render('legal/cookies.html.twig');
+    }
 }

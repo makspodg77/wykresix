@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Polityka cookies: Wykresix{% endblock %}
+
+{% block body %}
+    <main class="mobile-screen mobile-screen--compact legal-content">
+        {% if app.user %}
+            <a href="{{ path('app_home') }}" class="back-link">&larr; Powrót do panelu</a>
+        {% else %}
+            <a href="{{ path('app_register') }}" class="back-link">&larr; Powrót do rejestracji</a>
+        {% endif %}
+
+        <h1 class="page-title">Polityka plików cookies</h1>
+
+        <p>Aplikacja wykorzystuje tylko niezbędne pliki cookies. Utrzymują one sesję zalogowanego użytkownika i chronią formularze przed fałszowaniem żądań (CSRF).</p>
+    </main>
+{% endblock %}

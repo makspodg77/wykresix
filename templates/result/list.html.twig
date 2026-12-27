@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Wyniki: {{ category.name }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/home.css') }}">
+{% endblock %}
+
+{% block body %}
+    <main class="mobile-screen mobile-screen--compact home-screen">
+        <a class="back-link" href="{{ path('app_home') }}">&larr; Powrót</a>
+        <h1 class="page-title">{{ category.name }}</h1>
+        <p>{{ category.subject.name }}, {{ category.testDate|date('d.m.Y') }}</p>
+
+        <div data-controller="results-list" data-results-list-url-value="/categories/{{ category.id }}/observations">
+            <p class="empty-state" data-results-list-target="message">Ładowanie wyników...</p>
+            <table class="diagnosis-table" data-results-list-target="table" hidden>
+                <thead>
+                <tr><th>Uczeń</th><th>Ocena</th><th>Wynik w %</th><th>Data zmiany</th></tr>
+                </thead>
+                <tbody data-results-list-target="rows"></tbody>
+            </table>
+        </div>
+
+        <div class="home-actions">
+            <a class="btn btn-primary" href="{{ path('app_results', {id: category.id}) }}">Wprowadź / popraw wyniki</a>
+        </div>
+    </main>
+{% endblock %}
