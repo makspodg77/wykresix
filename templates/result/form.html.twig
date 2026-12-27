@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Wyniki: {{ category.name }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/diagnosis.css') }}">
+{% endblock %}
+
+{% block body %}
+    <main class="mobile-screen mobile-screen--compact">
+        <h1 class="page-title">Wprowadź wyniki</h1>
+        <p>{{ category.subject.name }}: {{ category.name }} (maks. {{ category.maxScore + 0 }} pkt)</p>
+
+        <form class="diagnosis-form" novalidate
+              data-controller="results-form"
+              data-action="submit->results-form#save"
+              data-results-form-url-value="/categories/{{ category.id }}/observations"
+              data-results-form-back-value="{{ path('app_home') }}"
+              data-results-form-message-value="Wpisz wynik od 0 do {{ category.maxScore + 0 }}.">
+
+            {% for observation in category.observations|sort((a, b) => a.user.lastName <=> b.user.lastName) %}
+                <div class="field-group">
+                    <label class="field-label" for="student-{{ observation.user.id }}">{{ observation.user.firstName }} {{ observation.user.lastName }}</label>
+                    <input class="field-input" type="number" inputmode="decimal" min="0" max="{{ category.maxScore }}" step="0.01"
+                           id="student-{{ observation.user.id }}" data-student="{{ observation.user.id }}"
+                           value="{{ observation.grade is not null ? observation.grade + 0 }}">
+                    <p class="field-error-text" role="alert"></p>
+                </div>
+            {% else %}
+                <p>Do tej diagnozy nie przypisano jeszcze uczniów.</p>
+            {% endfor %}
+
+            <p class="field-error-text" data-results-form-target="error" role="alert"></p>
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('observations') }}">
+
+            <div class="form-actions">
+                <a class="btn btn-back" href="{{ path('app_home') }}">Wstecz</a>
+                {% if category.observations is not empty %}
+                    <button type="submit" class="btn btn-primary">Zapisz</button>
+                {% endif %}
+            </div>
+        </form>
+    </main>
+{% endblock %}
