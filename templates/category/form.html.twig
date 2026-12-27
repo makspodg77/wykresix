@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ category ? 'Edytuj diagnozę' : 'Nowa diagnoza' }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/diagnosis.css') }}">
+{% endblock %}
+
+{% block body %}
+    <main class="mobile-screen mobile-screen--compact">
+        <h1 class="page-title">{{ category ? 'Edytuj diagnozę' : 'Nowa diagnoza' }}</h1>
+
+        <form class="diagnosis-form" novalidate
+              data-controller="diagnosis-form"
+              data-action="submit->diagnosis-form#save"
+              data-diagnosis-form-url-value="{{ category ? '/categories/' ~ category.id : '/categories' }}"
+              data-diagnosis-form-method-value="{{ category ? 'PUT' : 'POST' }}"
+              data-diagnosis-form-back-value="{{ path('app_home') }}">
+
+            <div class="field-group">
+                <label class="field-label" for="name">Nazwa</label>
+                <input class="field-input" id="name" name="name" maxlength="100" value="{{ category ? category.name }}">
+                <p class="field-error-text" data-error="name" role="alert"></p>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="subject">Przedmiot</label>
+                <input class="field-input" id="subject" name="subject" maxlength="100" list="subjects" autocomplete="off"
+                       placeholder="Wybierz albo wpisz nowy" value="{{ category ? category.subject.name }}">
+                <datalist id="subjects">
+                    {% for subject in subjects %}<option value="{{ subject.name }}"></option>{% endfor %}
+                </datalist>
+                <p class="field-error-text" data-error="subject" role="alert"></p>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="testDate">Data testu</label>
+                <input class="field-input" type="date" id="testDate" name="testDate" value="{{ category ? category.testDate|date('Y-m-d') }}">
+                <p class="field-error-text" data-error="testDate" role="alert"></p>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="maxScore">Maksymalna liczba punktów</label>
+                <input class="field-input" type="number" id="maxScore" name="maxScore" min="0.01" max="999.99" step="0.01"
+                       inputmode="decimal" value="{{ category ? category.maxScore }}">
+                <p class="field-error-text" data-error="maxScore" role="alert"></p>
+            </div>
+
+            <div class="field-group">
+                <span class="field-label">Uczniowie</span>
+
+                <button type="button" class="btn btn-green" aria-label="Dodaj ucznia">+</button>
+            </div>
+
+            <p class="field-error-text" data-error="form" role="alert"></p>
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('category') }}">
+
+            <div class="form-actions">
+                <a class="btn btn-back" href="{{ path('app_home') }}">Powrót</a>
+                <button type="submit" class="btn btn-primary">Zapisz</button>
+            </div>
+        </form>
+    </main>
+{% endblock %}

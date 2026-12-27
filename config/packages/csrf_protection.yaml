@@ -8,3 +8,4 @@ framework:
             - switch_user
             - chart
             - observations
+            - category

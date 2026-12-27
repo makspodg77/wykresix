@@ -1,9 +1,39 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Panel nauczyciela{% endblock %}
+{% block title %}Diagnozy: Wykresix{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/home.css') }}">
+{% endblock %}
 
 {% block body %}
-    <main class="mobile-screen mobile-screen--compact">
+    <main class="mobile-screen mobile-screen--compact home-screen">
         <h1 class="page-title">Panel nauczyciela</h1>
+
+        {% if categories is empty %}
+            <p class="empty-state">Nie masz jeszcze diagnoz. Kliknij „Nowa diagnoza”, żeby dodać pierwszą.</p>
+        {% else %}
+            <table class="diagnosis-table">
+                <thead>
+                <tr><th>Nazwa</th><th>Przedmiot</th><th>Data testu</th><th>Liczba wyników</th></tr>
+                </thead>
+                <tbody>
+                {% for category in categories %}
+                    <tr>
+                        <td data-label="Nazwa"><a class="text-link" href="{{ path('app_category_edit_form', {id: category.id}) }}">{{ category.name }}</a></td>
+                        <td data-label="Przedmiot">{{ category.subject.name }}</td>
+                        <td data-label="Data testu">{{ category.testDate|date('d.m.Y') }}</td>
+                        <td data-label="Liczba wyników">{{ category.observations|filter(o => o.grade is not null)|length }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+
+        <div class="home-actions">
+            <a class="btn btn-primary" href="{{ path('app_category_new_form') }}">Nowa diagnoza</a>
+            {# import: SAL-16 #}
+            <button type="button" class="btn btn-green">Importuj wyniki</button>
+        </div>
     </main>
 {% endblock %}

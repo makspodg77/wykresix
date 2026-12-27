@@ -1,9 +1,40 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Panel ucznia{% endblock %}
+{% block title %}Moje diagnozy: Wykresix{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/home.css') }}">
+{% endblock %}
 
 {% block body %}
-    <main class="mobile-screen mobile-screen--compact">
+    <main class="mobile-screen mobile-screen--compact home-screen">
         <h1 class="page-title">Panel ucznia</h1>
+
+        {% if observations is empty %}
+            <p class="empty-state">Nie masz jeszcze diagnoz. Poproś nauczyciela, żeby przypisał Cię do diagnozy.</p>
+        {% else %}
+            <table class="diagnosis-table">
+                <thead>
+                <tr><th>Nazwa</th><th>Przedmiot</th><th>Data testu</th><th>Wynik</th></tr>
+                </thead>
+                <tbody>
+                {% for observation in observations %}
+                    <tr>
+
+                        <td data-label="Nazwa"><a class="text-link row-link" href="#">{{ observation.category.name }}</a></td>
+                        <td data-label="Przedmiot">{{ observation.category.subject.name }}</td>
+                        <td data-label="Data testu">{{ observation.category.testDate|date('d.m.Y') }}</td>
+                        <td data-label="Wynik">
+                            {% if observation.grade is null %}
+                                brak
+                            {% else %}
+                                {{ (observation.grade / observation.category.maxScore * 100)|round }}%
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
     </main>
 {% endblock %}

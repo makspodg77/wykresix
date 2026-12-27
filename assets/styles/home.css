@@ -1,0 +1,35 @@
+
+.diagnosis-table { width: 100%; border-collapse: collapse; }
+.diagnosis-table thead { display: none; }
+.diagnosis-table tr {
+    display: block;
+    position: relative;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--bg-green-soft);
+}
+.diagnosis-table td { display: flex; justify-content: space-between; gap: 1rem; }
+.diagnosis-table td::before { content: attr(data-label); color: var(--color-muted); }
+
+.row-link::after { content: ""; position: absolute; inset: 0; }
+
+.empty-state { padding: 1rem; background: var(--bg-blue-soft); border-radius: var(--radius-md); }
+.home-actions { display: grid; gap: 0.75rem; margin-top: auto; padding-top: 1rem; }
+.home-actions .btn { text-align: center; text-decoration: none; }
+
+
+@media (min-width: 700px) {
+    .app-viewport:has(.home-screen) { max-width: 900px; }
+    .diagnosis-table thead { display: table-header-group; }
+    .diagnosis-table tr { display: table-row; background: none; }
+    .diagnosis-table th, .diagnosis-table td {
+        display: table-cell;
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid var(--color-border);
+    }
+    .diagnosis-table th { color: var(--color-blue-dark); background: var(--bg-blue-soft); }
+    .diagnosis-table td::before { content: none; }
+}
