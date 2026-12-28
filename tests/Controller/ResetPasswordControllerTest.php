@@ -65,6 +65,7 @@ class ResetPasswordControllerTest extends WebTestCase
         self::assertSame('Resetowanie hasła w serwisie Wykresix', $email->getSubject());
 
         $htmlBody = (string) $email->getHtmlBody();
+        self::assertStringContainsString('1 godzinę', $htmlBody);
         self::assertSame(1, preg_match('#https?://[^/]+(/reset-password/reset/[^"\s<]+)#', $htmlBody, $matches));
         $resetPath = $matches[1];
 
@@ -98,6 +99,14 @@ class ResetPasswordControllerTest extends WebTestCase
         ]);
 
         self::assertResponseRedirects('/');
+
+        $this->client->request('GET', $resetPath);
+        self::assertResponseRedirects('/reset-password/reset');
+        $this->client->followRedirect();
+        self::assertResponseRedirects('/reset-password');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.alert-danger', 'Link do resetowania hasła jest nieprawidłowy.');
     }
 
     public function testForgotPasswordRejectsInvalidEmailFormat(): void
@@ -122,6 +131,35 @@ class ResetPasswordControllerTest extends WebTestCase
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.alert-danger', 'Wystąpił problem podczas potwierdzania prośby o zresetowanie hasła');
+    }
+
+    public function testMissingResetTokenRedirectsToForgotPasswordWithPolishMessage(): void
+    {
+        $this->client->request('GET', '/reset-password/reset');
+        self::assertResponseRedirects('/reset-password');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.alert-danger', 'Link do resetowania hasła wygasł lub został już użyty.');
+    }
+
+    public function testUnknownEmailShowsSameConfirmationWithoutSendingEmail(): void
+    {
+        $this->client->request('GET', '/reset-password');
+        self::assertResponseIsSuccessful();
+
+        $this->client->submitForm('Wyślij link', [
+            'reset_password_request_form[email]' => 'nieistniejacy@szkola.pl',
+        ]);
+
+        self::assertResponseRedirects('/reset-password/check-email');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Sprawdź pocztę');
+        self::assertSelectorTextContains('.info-card', 'Jeśli konto z podanym adresem e-mail istnieje, wysłaliśmy na nie wiadomość z linkiem do ustawienia nowego hasła.');
+        self::assertSelectorTextContains('.info-card', '1 godzinę');
+
+        self::assertQueuedMessageCount(0, 'async');
+        self::assertEmailCount(0);
     }
 
     private function createUser(string $email, UserRole $role, string $plainPassword): User

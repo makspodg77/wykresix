@@ -23,6 +23,17 @@
 
 4. Otwórz w przeglądarce: `http://127.0.0.1:8000`
 
+## Wysyłka e-maili (reset hasła) lokalnie
+
+Symfony Mailer czyta adres serwera SMTP ze zmiennej `MAILER_DSN` (domyślnie `null://null` w `.env`). Link do resetu hasła jest jednorazowy i wygasa po 1 godzinie.
+
+1. Uruchom lokalny serwer testowy Mailpit (np. `mailpit.exe` na Windows lub `docker compose up -d mailer`).
+2. W pliku `.env.local` ustaw adres SMTP:
+   ```env
+   MAILER_DSN=smtp://127.0.0.1:1025
+   ```
+3. Otwórz podgląd skrzynki w przeglądarce: `http://127.0.0.1:8025` (w środowisku `dev` wiadomości są wysyłane synchronicznie przez transport `sync`, więc pojawiają się od razu po wysłaniu formularza).
+
 ## Stos frontu i biblioteki
 
 * **Front:** Twig, Stimulus i Vanilla JS (aplikacja MPA). Pliki JS ładuje AssetMapper, bez Node i bez bundlera.

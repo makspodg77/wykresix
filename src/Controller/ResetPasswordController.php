@@ -86,7 +86,9 @@ class ResetPasswordController extends AbstractController
 
         $token = $this->getTokenFromSession();
         if (null === $token) {
-            throw $this->createNotFoundException('No reset password token found in the URL or in the session.');
+            $this->addFlash('reset_password_error', 'Link do resetowania hasła wygasł lub został już użyty. Poproś o nowy link.');
+
+            return $this->redirectToRoute('app_forgot_password_request');
         }
 
         try {
