@@ -128,8 +128,7 @@ body {
     gap: 0.5rem;
 }
 
-.topbar-link,
-.topbar-logout-btn {
+.topbar-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -152,21 +151,6 @@ body {
 
 .topbar-link:hover {
     background-color: #dbeafe;
-}
-
-.topbar-logout-form {
-    margin: 0;
-}
-
-.topbar-logout-btn {
-    color: var(--color-muted);
-    background-color: transparent;
-    border: 1px solid var(--color-border);
-}
-
-.topbar-logout-btn:hover {
-    color: var(--color-text);
-    background-color: var(--bg-subtle);
 }
 
 .mobile-screen {
@@ -283,13 +267,6 @@ body {
     background-color: #fffbfa;
 }
 
-.field-help {
-    margin: 0.35rem 0 0;
-    font-size: 0.8rem;
-    line-height: 1.35;
-    color: var(--color-muted);
-}
-
 .pwd-meter {
     height: 6px;
     margin-top: 0.5rem;
@@ -360,8 +337,7 @@ body {
     color: var(--color-green);
 }
 
-.field-errors ul,
-ul.form-error-list {
+.field-errors ul {
     list-style: none;
     margin: 0.35rem 0 0;
     padding: 0;
@@ -545,7 +521,6 @@ ul.form-error-list {
 .text-link:focus-visible,
 .back-link:focus-visible,
 .topbar-link:focus-visible,
-.topbar-logout-btn:focus-visible,
 .consent-checkbox:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
@@ -632,28 +607,6 @@ ul.form-error-list {
 
 .info-card--student {
     border-left-color: var(--color-green);
-}
-
-.info-list {
-    margin: 0;
-    display: grid;
-    gap: 0.75rem;
-}
-
-.info-row dt {
-    font-size: 0.775rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--color-muted);
-}
-
-.info-row dd {
-    margin: 0.15rem 0 0;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--color-text);
-    word-break: break-word;
 }
 
 .account-header {
@@ -837,20 +790,6 @@ ul.form-error-list {
     padding: 0 1rem 1.125rem;
     border-top: 1px solid var(--color-danger-border);
     padding-top: 1rem;
-}
-
-.danger-card {
-    padding: 1.25rem 1.125rem;
-    background-color: var(--color-danger-bg);
-    border: 1.5px solid var(--color-danger-border);
-    border-radius: var(--radius-md);
-}
-
-.danger-title {
-    margin: 0 0 0.5rem;
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--color-danger);
 }
 
 .danger-desc {
