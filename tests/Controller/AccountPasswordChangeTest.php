@@ -2,42 +2,14 @@
 
 namespace App\Tests\Controller;
 
-use App\Entity\User;
 use App\Enum\UserRole;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use App\Tests\DatabaseTestCase;
 
-class AccountPasswordChangeTest extends WebTestCase
+class AccountPasswordChangeTest extends DatabaseTestCase
 {
-    private KernelBrowser $client;
-    private EntityManagerInterface $em;
-    private UserPasswordHasherInterface $hasher;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->client = static::createClient();
-        $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
-
-        $connection = $this->em->getConnection();
-        $connection->executeStatement('PRAGMA foreign_keys = OFF');
-        $this->em->getConfiguration()->setUseSchemaEditorApi(true);
-        $schemaTool = new SchemaTool($this->em);
-        $schemaTool->dropDatabase();
-        $schemaTool->createSchema($this->em->getMetadataFactory()->getAllMetadata());
-        $connection->executeStatement('PRAGMA foreign_keys = ON');
-    }
-
     public function testLoggedInUserCanChangePasswordAndLoginWithNewPassword(): void
     {
-        $user = $this->createUser('maksymilian.p@szkola.pl', UserRole::Student, 'StareHaslo#1!');
-        $this->em->persist($user);
-        $this->em->flush();
+        $user = $this->createUserWithPassword('maksymilian.p@szkola.pl', UserRole::Student, 'StareHaslo#1!');
 
         $this->client->loginUser($user);
         $this->client->request('GET', '/account');
@@ -75,9 +47,7 @@ class AccountPasswordChangeTest extends WebTestCase
 
     public function testChangePasswordRejectsWrongCurrentPassword(): void
     {
-        $user = $this->createUser('wrong@szkola.pl', UserRole::Student, 'StareHaslo#1!');
-        $this->em->persist($user);
-        $this->em->flush();
+        $user = $this->createUserWithPassword('wrong@szkola.pl', UserRole::Student, 'StareHaslo#1!');
 
         $this->client->loginUser($user);
         $this->client->request('GET', '/account');
@@ -94,9 +64,7 @@ class AccountPasswordChangeTest extends WebTestCase
 
     public function testChangePasswordRejectsWeakNewPassword(): void
     {
-        $user = $this->createUser('weak@szkola.pl', UserRole::Student, 'StareHaslo#1!');
-        $this->em->persist($user);
-        $this->em->flush();
+        $user = $this->createUserWithPassword('weak@szkola.pl', UserRole::Student, 'StareHaslo#1!');
 
         $this->client->loginUser($user);
         $this->client->request('GET', '/account');
@@ -113,9 +81,7 @@ class AccountPasswordChangeTest extends WebTestCase
 
     public function testChangePasswordRejectsReusingCurrentPassword(): void
     {
-        $user = $this->createUser('reuse@szkola.pl', UserRole::Student, 'StareHaslo#1!');
-        $this->em->persist($user);
-        $this->em->flush();
+        $user = $this->createUserWithPassword('reuse@szkola.pl', UserRole::Student, 'StareHaslo#1!');
 
         $this->client->loginUser($user);
         $this->client->request('GET', '/account');
@@ -132,9 +98,7 @@ class AccountPasswordChangeTest extends WebTestCase
 
     public function testChangePasswordRejectsDifferentPasswords(): void
     {
-        $user = $this->createUser('different@szkola.pl', UserRole::Student, 'StareHaslo#1!');
-        $this->em->persist($user);
-        $this->em->flush();
+        $user = $this->createUserWithPassword('different@szkola.pl', UserRole::Student, 'StareHaslo#1!');
 
         $this->client->loginUser($user);
         $this->client->request('GET', '/account');
@@ -147,21 +111,5 @@ class AccountPasswordChangeTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertAnySelectorTextContains('.field-errors', 'Podane hasła muszą być identyczne.');
-    }
-
-    private function createUser(string $email, UserRole $role, string $plainPassword): User
-    {
-        $now = new \DateTimeImmutable();
-        $user = (new User())
-            ->setEmail($email)
-            ->setRole($role)
-            ->setFirstName('Maksymilian')
-            ->setLastName('Testowy')
-            ->setTermsAcceptedAt($now)
-            ->setPrivacyAcceptedAt($now)
-            ->setCookiesAcceptedAt($now)
-            ->setCreatedAt($now);
-
-        return $user->setPassword($this->hasher->hashPassword($user, $plainPassword));
     }
 }

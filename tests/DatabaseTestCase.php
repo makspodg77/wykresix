@@ -13,6 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 abstract class DatabaseTestCase extends WebTestCase
 {
@@ -48,6 +49,14 @@ abstract class DatabaseTestCase extends WebTestCase
             ->setFirstName($firstName)
             ->setLastName('Użytkownik')
             ->setCreatedAt(new \DateTimeImmutable()));
+    }
+
+    protected function createUserWithPassword(string $email, UserRole $role, string $plainPassword): User
+    {
+        $user = $this->createUser($email, $role);
+        $user->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, $plainPassword));
+
+        return $this->save($user);
     }
 
     protected function createCategory(User $teacher, string $name = 'Ułamki', string $subject = 'Matematyka'): Category

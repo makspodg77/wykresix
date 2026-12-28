@@ -13,42 +13,17 @@ use App\Entity\UserRating;
 use App\Enum\ChartType;
 use App\Enum\Rating;
 use App\Enum\UserRole;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use App\Tests\DatabaseTestCase;
 
-class AccountDeletionTest extends WebTestCase
+class AccountDeletionTest extends DatabaseTestCase
 {
-    private KernelBrowser $client;
-    private EntityManagerInterface $em;
-    private UserPasswordHasherInterface $hasher;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->client = static::createClient();
-        $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
-
-        $connection = $this->em->getConnection();
-        $connection->executeStatement('PRAGMA foreign_keys = OFF');
-        $this->em->getConfiguration()->setUseSchemaEditorApi(true);
-        $schemaTool = new SchemaTool($this->em);
-        $schemaTool->dropDatabase();
-        $schemaTool->createSchema($this->em->getMetadataFactory()->getAllMetadata());
-        $connection->executeStatement('PRAGMA foreign_keys = ON');
-    }
-
     public function testTeacherDeletesAccountAndAllOwnedData(): void
     {
         $now = new \DateTimeImmutable();
 
         $subject = (new Subject())->setName('Matematyka');
-        $teacher = $this->createUser('nauczyciel@szkola.pl', UserRole::Teacher, 'TajneHaslo#2026!');
-        $student = $this->createUser('uczen@szkola.pl', UserRole::Student, 'UczenHaslo#2026!');
+        $teacher = $this->createUserWithPassword('nauczyciel@szkola.pl', UserRole::Teacher, 'TajneHaslo#2026!');
+        $student = $this->createUserWithPassword('uczen@szkola.pl', UserRole::Student, 'UczenHaslo#2026!');
 
         $category = (new Category())
             ->setName('Sprawdzian ułamki')
@@ -136,9 +111,9 @@ class AccountDeletionTest extends WebTestCase
         $now = new \DateTimeImmutable();
 
         $subject = (new Subject())->setName('Przyroda');
-        $teacher = $this->createUser('nauczyciel2@szkola.pl', UserRole::Teacher, 'TajneHaslo#2026!');
-        $student1 = $this->createUser('dziecko1@szkola.pl', UserRole::Student, 'DzieckoHaslo#1!');
-        $student2 = $this->createUser('dziecko2@szkola.pl', UserRole::Student, 'DzieckoHaslo#2!');
+        $teacher = $this->createUserWithPassword('nauczyciel2@szkola.pl', UserRole::Teacher, 'TajneHaslo#2026!');
+        $student1 = $this->createUserWithPassword('dziecko1@szkola.pl', UserRole::Student, 'DzieckoHaslo#1!');
+        $student2 = $this->createUserWithPassword('dziecko2@szkola.pl', UserRole::Student, 'DzieckoHaslo#2!');
 
         $category = (new Category())
             ->setName('Diagnoza wiosenna')
@@ -212,9 +187,7 @@ class AccountDeletionTest extends WebTestCase
 
     public function testDeleteAccountRejectsIncorrectPassword(): void
     {
-        $student = $this->createUser('uczen3@szkola.pl', UserRole::Student, 'PrawidloweHaslo#1!');
-        $this->em->persist($student);
-        $this->em->flush();
+        $student = $this->createUserWithPassword('uczen3@szkola.pl', UserRole::Student, 'PrawidloweHaslo#1!');
         $studentId = $student->getId();
 
         $this->client->loginUser($student);
@@ -234,9 +207,7 @@ class AccountDeletionTest extends WebTestCase
 
     public function testDeleteAccountRequiresConfirmation(): void
     {
-        $student = $this->createUser('uczen4@szkola.pl', UserRole::Student, 'PrawidloweHaslo#1!');
-        $this->em->persist($student);
-        $this->em->flush();
+        $student = $this->createUserWithPassword('uczen4@szkola.pl', UserRole::Student, 'PrawidloweHaslo#1!');
         $studentId = $student->getId();
 
         $this->client->loginUser($student);
@@ -252,21 +223,5 @@ class AccountDeletionTest extends WebTestCase
 
         $this->em->clear();
         self::assertNotNull($this->em->find(User::class, $studentId));
-    }
-
-    private function createUser(string $email, UserRole $role, string $plainPassword): User
-    {
-        $now = new \DateTimeImmutable();
-        $user = (new User())
-            ->setEmail($email)
-            ->setRole($role)
-            ->setFirstName('Test')
-            ->setLastName('Użytkownik')
-            ->setTermsAcceptedAt($now)
-            ->setPrivacyAcceptedAt($now)
-            ->setCookiesAcceptedAt($now)
-            ->setCreatedAt($now);
-
-        return $user->setPassword($this->hasher->hashPassword($user, $plainPassword));
     }
 }

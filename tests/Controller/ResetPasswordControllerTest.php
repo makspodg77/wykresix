@@ -2,46 +2,18 @@
 
 namespace App\Tests\Controller;
 
-use App\Entity\User;
 use App\Enum\UserRole;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use App\Tests\DatabaseTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Mime\Email;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
-class ResetPasswordControllerTest extends WebTestCase
+class ResetPasswordControllerTest extends DatabaseTestCase
 {
     use ClockSensitiveTrait;
 
-    private KernelBrowser $client;
-    private EntityManagerInterface $em;
-    private UserPasswordHasherInterface $hasher;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->client = static::createClient();
-        $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
-
-        $connection = $this->em->getConnection();
-        $connection->executeStatement('PRAGMA foreign_keys = OFF');
-        $this->em->getConfiguration()->setUseSchemaEditorApi(true);
-        $schemaTool = new SchemaTool($this->em);
-        $schemaTool->dropDatabase();
-        $schemaTool->createSchema($this->em->getMetadataFactory()->getAllMetadata());
-        $connection->executeStatement('PRAGMA foreign_keys = ON');
-    }
-
     public function testFullForgotPasswordAndSetNewPasswordFlow(): void
     {
-        $user = $this->createUser('maksymilian.p@szkola.pl', UserRole::Student, 'StareHaslo#1!');
-        $this->em->persist($user);
-        $this->em->flush();
+        $user = $this->createUserWithPassword('maksymilian.p@szkola.pl', UserRole::Student, 'StareHaslo#1!');
 
         $this->client->request('GET', '/login');
         self::assertResponseIsSuccessful();
@@ -115,8 +87,7 @@ class ResetPasswordControllerTest extends WebTestCase
 
     public function testResetLinkExpiresAfterOneHour(): void
     {
-        $this->em->persist($this->createUser('maksymilian.p@szkola.pl', UserRole::Student, 'StareHaslo#1!'));
-        $this->em->flush();
+        $this->createUserWithPassword('maksymilian.p@szkola.pl', UserRole::Student, 'StareHaslo#1!');
 
         $this->client->request('GET', '/reset-password');
         $this->client->submitForm('Wyślij link', [
@@ -185,21 +156,5 @@ class ResetPasswordControllerTest extends WebTestCase
 
         self::assertQueuedMessageCount(0, 'async');
         self::assertEmailCount(0);
-    }
-
-    private function createUser(string $email, UserRole $role, string $plainPassword): User
-    {
-        $now = new \DateTimeImmutable();
-        $user = (new User())
-            ->setEmail($email)
-            ->setRole($role)
-            ->setFirstName('Maksymilian')
-            ->setLastName('Testowy')
-            ->setTermsAcceptedAt($now)
-            ->setPrivacyAcceptedAt($now)
-            ->setCookiesAcceptedAt($now)
-            ->setCreatedAt($now);
-
-        return $user->setPassword($this->hasher->hashPassword($user, $plainPassword));
     }
 }

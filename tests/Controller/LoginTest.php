@@ -5,7 +5,6 @@ namespace App\Tests\Controller;
 use App\Enum\UserRole;
 use App\Tests\DatabaseTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class LoginTest extends DatabaseTestCase
 {
@@ -14,7 +13,7 @@ class LoginTest extends DatabaseTestCase
     #[DataProvider('provideRoles')]
     public function testUserSeesOwnHomePageAfterLogin(UserRole $role, string $expectedHeading): void
     {
-        $this->createUserWithPassword($role);
+        $this->createUserWithPassword('uzytkownik@szkola.pl', $role, self::PASSWORD);
         $this->login('uzytkownik@szkola.pl', self::PASSWORD);
 
         self::assertResponseRedirects('/');
@@ -31,7 +30,7 @@ class LoginTest extends DatabaseTestCase
     #[DataProvider('provideWrongCredentials')]
     public function testWrongCredentialsShowTheSameMessage(string $email, string $password): void
     {
-        $this->createUserWithPassword(UserRole::Student);
+        $this->createUserWithPassword('uzytkownik@szkola.pl', UserRole::Student, self::PASSWORD);
         $this->login($email, $password);
 
         self::assertResponseRedirects('/login');
@@ -47,7 +46,7 @@ class LoginTest extends DatabaseTestCase
 
     public function testLoginRejectsInvalidCsrfToken(): void
     {
-        $this->createUserWithPassword(UserRole::Student);
+        $this->createUserWithPassword('uzytkownik@szkola.pl', UserRole::Student, self::PASSWORD);
         $this->client->request('POST', '/login', [
             '_username' => 'uzytkownik@szkola.pl',
             '_password' => self::PASSWORD,
@@ -92,11 +91,34 @@ class LoginTest extends DatabaseTestCase
         yield 'cookies' => ['/privacy/cookies'];
     }
 
-    private function createUserWithPassword(UserRole $role): void
+    public function testLoginIsCaseInsensitive(): void
     {
-        $user = $this->createUser('uzytkownik@szkola.pl', $role);
-        $user->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, self::PASSWORD));
-        $this->em->flush();
+        $this->client->request('GET', '/register');
+        $this->client->submitForm('Załóż konto', [
+            'registration_form[role]' => 'STUDENT',
+            'registration_form[firstName]' => 'Maksymilian',
+            'registration_form[lastName]' => 'Testowy',
+            'registration_form[email]' => 'maksymilian.p@szkola.pl',
+            'registration_form[plainPassword][first]' => 'zaq1@WSXcde3',
+            'registration_form[plainPassword][second]' => 'zaq1@WSXcde3',
+            'registration_form[acceptTerms]' => true,
+            'registration_form[acceptPrivacy]' => true,
+            'registration_form[acceptCookies]' => true,
+        ]);
+
+        self::assertResponseRedirects('/');
+        $this->client->followRedirect();
+        $this->client->clickLink('Konto');
+        $this->client->submitForm('Wyloguj');
+        self::assertResponseRedirects('/login');
+        $this->client->followRedirect();
+
+        $this->client->submitForm('Zaloguj', [
+            '_username' => 'MAKSYMILIAN.P@SZKOLA.PL',
+            '_password' => 'zaq1@WSXcde3',
+        ]);
+
+        self::assertResponseRedirects('/');
     }
 
     private function login(string $email, string $password): void
