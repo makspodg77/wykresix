@@ -18,7 +18,7 @@ class ResultController extends AbstractController
         return $this->render('result/form.html.twig', ['category' => $category]);
     }
 
-    #[Route('/categories/{id}', name: 'app_diagnosis_show', methods: ['GET'])]
+    #[Route('/categories/{id}', name: 'app_category_show', methods: ['GET'])]
     #[IsGranted(OwnerVoter::OWNER, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
     public function show(Category $category): Response
     {

@@ -3,19 +3,19 @@
 {% block title %}{{ category ? 'Edytuj diagnozę' : 'Nowa diagnoza' }}{% endblock %}
 
 {% block stylesheets %}
-    <link rel="stylesheet" href="{{ asset('styles/diagnosis.css') }}">
+    <link rel="stylesheet" href="{{ asset('styles/category.css') }}">
 {% endblock %}
 
 {% block body %}
     <main class="mobile-screen mobile-screen--compact">
         <h1 class="page-title">{{ category ? 'Edytuj diagnozę' : 'Nowa diagnoza' }}</h1>
 
-        <form class="diagnosis-form" novalidate
-              data-controller="diagnosis-form"
-              data-action="submit->diagnosis-form#save"
-              data-diagnosis-form-url-value="{{ category ? '/categories/' ~ category.id : '/categories' }}"
-              data-diagnosis-form-method-value="{{ category ? 'PUT' : 'POST' }}"
-              data-diagnosis-form-back-value="{{ path('app_home') }}">
+        <form class="category-form" novalidate
+              data-controller="category-form"
+              data-action="submit->category-form#save"
+              data-category-form-url-value="{{ category ? path('app_category_edit', {id: category.id}) : path('app_category_create') }}"
+              data-category-form-method-value="{{ category ? 'PUT' : 'POST' }}"
+              data-category-form-back-value="{{ path('app_home') }}">
 
             <div class="field-group">
                 <label class="field-label" for="name">Nazwa</label>

@@ -58,7 +58,7 @@ class AppFixturesTest extends DatabaseTestCase
         $this->client->followRedirect();
 
         self::assertSelectorTextContains('h1', $expectedHeading);
-        self::assertSelectorExists('.diagnosis-table tbody tr');
+        self::assertSelectorExists('.category-table tbody tr');
     }
 
     public static function provideAccounts(): iterable

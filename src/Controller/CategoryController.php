@@ -37,7 +37,7 @@ class CategoryController extends AbstractController
         return $this->form($category);
     }
 
-    #[Route('', methods: ['POST'])]
+    #[Route('', name: 'app_category_create', methods: ['POST'])]
     #[IsGranted('ROLE_TEACHER')]
     #[IsCsrfTokenValid('category', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function create(#[MapRequestPayload] CategoryInput $input): JsonResponse
@@ -49,7 +49,7 @@ class CategoryController extends AbstractController
         return $this->save($category, $input, Response::HTTP_CREATED);
     }
 
-    #[Route('/{id}', methods: ['PUT'])]
+    #[Route('/{id}', name: 'app_category_edit', methods: ['PUT'])]
     #[IsGranted(OwnerVoter::OWNER, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
     #[IsCsrfTokenValid('category', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function edit(Category $category, #[MapRequestPayload] CategoryInput $input): JsonResponse

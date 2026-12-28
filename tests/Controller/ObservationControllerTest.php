@@ -54,7 +54,7 @@ class ObservationControllerTest extends DatabaseTestCase
 
         self::assertSame(
             ['Test Adamska', 'Test Łukasik', 'Test Śliwa', 'Ala Użytkownik', 'Jan Użytkownik', 'Test Zielińska'],
-            $crawler->filter('.diagnosis-form label')->each(static fn ($label) => $label->text()),
+            $crawler->filter('.category-form label')->each(static fn ($label) => $label->text()),
         );
     }
 

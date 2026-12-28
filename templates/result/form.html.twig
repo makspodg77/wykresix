@@ -3,7 +3,7 @@
 {% block title %}Wyniki: {{ category.name }}{% endblock %}
 
 {% block stylesheets %}
-    <link rel="stylesheet" href="{{ asset('styles/diagnosis.css') }}">
+    <link rel="stylesheet" href="{{ asset('styles/category.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -11,10 +11,10 @@
         <h1 class="page-title">Wprowadź wyniki</h1>
         <p>{{ category.subject.name }}: {{ category.name }} (maks. {{ category.maxScore + 0 }} pkt)</p>
 
-        <form class="diagnosis-form" novalidate
+        <form class="category-form" novalidate
               data-controller="results-form"
               data-action="submit->results-form#save"
-              data-results-form-url-value="/categories/{{ category.id }}/observations"
+              data-results-form-url-value="{{ path('app_observations_update', {id: category.id}) }}"
               data-results-form-back-value="{{ path('app_home') }}"
               data-results-form-message-value="Wpisz wynik od 0 do {{ category.maxScore + 0 }}.">
 

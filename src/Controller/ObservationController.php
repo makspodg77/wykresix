@@ -17,7 +17,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class ObservationController extends AbstractController
 {
-    #[Route('/categories/{id}/observations', methods: ['GET'])]
+    #[Route('/categories/{id}/observations', name: 'app_observations', methods: ['GET'])]
     #[IsGranted(OwnerVoter::VIEW, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
     public function list(Category $category): JsonResponse
     {
@@ -41,7 +41,7 @@ class ObservationController extends AbstractController
         return $this->json(['own' => $this->result($own), 'group' => $group]);
     }
 
-    #[Route('/categories/{id}/observations', methods: ['PUT'])]
+    #[Route('/categories/{id}/observations', name: 'app_observations_update', methods: ['PUT'])]
     #[IsGranted(OwnerVoter::OWNER, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
     #[IsCsrfTokenValid('observations', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function update(Category $category, #[MapRequestPayload] ObservationsInput $input, EntityManagerInterface $em): Response
