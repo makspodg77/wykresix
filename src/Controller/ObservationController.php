@@ -42,8 +42,8 @@ class ObservationController extends AbstractController
     }
 
     #[Route('/categories/{id}/observations', methods: ['PUT'])]
-    #[IsCsrfTokenValid('observations', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
+    #[IsCsrfTokenValid('observations', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function update(Category $category, #[MapRequestPayload] ObservationsInput $input, EntityManagerInterface $em): Response
     {
         $observations = [];

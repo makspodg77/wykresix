@@ -60,8 +60,8 @@ class ChartController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['PUT'])]
-    #[IsCsrfTokenValid('chart', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'chart', statusCode: Response::HTTP_NOT_FOUND)]
+    #[IsCsrfTokenValid('chart', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function edit(Chart $chart, #[MapRequestPayload] ChartInput $input): Response
     {
         $this->apply($input, $chart);
@@ -71,8 +71,8 @@ class ChartController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
-    #[IsCsrfTokenValid('chart', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'chart', statusCode: Response::HTTP_NOT_FOUND)]
+    #[IsCsrfTokenValid('chart', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function delete(Chart $chart): Response
     {
         $this->em->remove($chart);

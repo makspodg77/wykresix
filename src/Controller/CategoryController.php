@@ -17,7 +17,6 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/categories')]
-#[IsGranted('ROLE_TEACHER')]
 class CategoryController extends AbstractController
 {
     public function __construct(private EntityManagerInterface $em)
@@ -25,6 +24,7 @@ class CategoryController extends AbstractController
     }
 
     #[Route('/new', name: 'app_category_new_form', methods: ['GET'])]
+    #[IsGranted('ROLE_TEACHER')]
     public function newForm(): Response
     {
         return $this->form(null);
@@ -38,6 +38,7 @@ class CategoryController extends AbstractController
     }
 
     #[Route('', methods: ['POST'])]
+    #[IsGranted('ROLE_TEACHER')]
     #[IsCsrfTokenValid('category', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function create(#[MapRequestPayload] CategoryInput $input): JsonResponse
     {
@@ -49,8 +50,8 @@ class CategoryController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['PUT'])]
-    #[IsCsrfTokenValid('category', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
+    #[IsCsrfTokenValid('category', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function edit(Category $category, #[MapRequestPayload] CategoryInput $input): JsonResponse
     {
         return $this->save($category, $input, Response::HTTP_OK);
@@ -58,8 +59,8 @@ class CategoryController extends AbstractController
 
 
     #[Route('/{id}', methods: ['DELETE'])]
-    #[IsCsrfTokenValid('category', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
+    #[IsCsrfTokenValid('category', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function delete(Category $category, #[MapRequestPayload] DeleteCategoryInput $input): JsonResponse
     {
         $this->em->remove($category);
