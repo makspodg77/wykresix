@@ -10,18 +10,24 @@
    composer install
    ```
 
-2. Zainicjuj lokalną bazę SQLite (`var/data_dev.db`):
+2. Utwórz tabele w lokalnej bazie SQLite (`var/data_dev.db`):
    ```bash
-   php bin/console dbal:run-sql "SELECT 1"
+   php bin/console doctrine:migrations:migrate --no-interaction
    ```
 
-3. Uruchom serwer deweloperski:
+3. Wczytaj dane przykładowe (przedmioty, nauczyciel, 5 uczniów i 2 diagnozy). Ta komenda usuwa wszystkie dane z bazy:
+   ```bash
+   php bin/console doctrine:fixtures:load --no-interaction
+   ```
+   Konta: `nauczyciel@example.com` oraz od `uczen1@example.com` do `uczen5@example.com`, hasło: `Przyklad#2026!`
+
+4. Uruchom serwer deweloperski:
    ```bash
    symfony serve
    ```
    *(Alternatywnie bez Symfony CLI: `php -S 127.0.0.1:8000 -t public`)*
 
-4. Otwórz w przeglądarce: `http://127.0.0.1:8000`
+5. Otwórz w przeglądarce: `http://127.0.0.1:8000`
 
 ## Wysyłka e-maili (reset hasła) lokalnie
 
