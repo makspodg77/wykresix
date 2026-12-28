@@ -7,17 +7,17 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class CategoryInput
 {
     public function __construct(
-        #[Assert\NotBlank(message: 'Podaj nazwę diagnozy.', normalizer: 'trim')]
-        #[Assert\Length(max: 100, maxMessage: 'Nazwa może mieć maksymalnie {{ limit }} znaków.')]
+        #[Assert\NotBlank(message: 'blank', normalizer: 'trim')]
+        #[Assert\Length(max: 100, maxMessage: 'too_long')]
         public ?string $name = null,
-        #[Assert\NotBlank(message: 'Podaj przedmiot.', normalizer: 'trim')]
-        #[Assert\Length(max: 100, maxMessage: 'Przedmiot może mieć maksymalnie {{ limit }} znaków.')]
+        #[Assert\NotBlank(message: 'blank', normalizer: 'trim')]
+        #[Assert\Length(max: 100, maxMessage: 'too_long')]
         public ?string $subject = null,
-        #[Assert\NotBlank(message: 'Podaj datę testu.')]
-        #[Assert\Date(message: 'Podaj datę w formacie RRRR-MM-DD.')]
+        #[Assert\NotBlank(message: 'blank')]
+        #[Assert\Date(message: 'invalid_date')]
         public ?string $testDate = null,
-        #[Assert\NotNull(message: 'Podaj maksymalną liczbę punktów.')]
-        #[Assert\Range(min: 0.01, max: 999.99, notInRangeMessage: 'Liczba punktów musi być w zakresie od {{ min }} do {{ max }}.')]
+        #[Assert\NotNull(message: 'blank')]
+        #[Assert\Range(min: 0.01, max: 999.99, notInRangeMessage: 'out_of_range')]
         public ?float $maxScore = null,
     ) {
     }

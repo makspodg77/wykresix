@@ -7,7 +7,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class DeleteCategoryInput
 {
     public function __construct(
-        #[Assert\IsTrue(message: 'Potwierdź usunięcie diagnozy.')]
+        #[Assert\IsTrue(message: 'not_confirmed')]
         public bool $confirm = false,
     ) {
     }

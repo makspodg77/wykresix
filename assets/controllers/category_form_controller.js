@@ -1,9 +1,19 @@
 import { Controller } from '@hotwired/stimulus';
 import { generateCsrfToken } from './csrf_protection_controller.js';
 
+const MESSAGES = {
+    name: { blank: 'Podaj nazwę diagnozy.', too_long: 'Nazwa może mieć maksymalnie 100 znaków.' },
+    subject: { blank: 'Podaj przedmiot.', too_long: 'Przedmiot może mieć maksymalnie 100 znaków.' },
+    testDate: { blank: 'Podaj datę testu.', invalid_date: 'Podaj datę w formacie RRRR-MM-DD.' },
+    maxScore: {
+        blank: 'Podaj maksymalną liczbę punktów.',
+        out_of_range: 'Liczba punktów musi być w zakresie od 0.01 do 999.99.',
+        lower_than_grade: 'Maksimum nie może być niższe niż wpisany już wynik.',
+    },
+};
+
 export default class extends Controller {
     static values = { url: String, method: String, back: String };
-
 
     async save(event) {
         event.preventDefault();
@@ -32,13 +42,12 @@ export default class extends Controller {
             return;
         }
 
-
         const data = await response.json().catch(() => ({}));
-        const violations = data.violations ?? [{ propertyPath: 'form', title: 'Nie udało się zapisać. Odśwież stronę i spróbuj ponownie.' }];
+        const violations = data.violations ?? [{ propertyPath: 'form' }];
         violations.forEach(({ propertyPath, title }) => {
             const field = propertyPath.split('[')[0];
             const target = form.querySelector(`[data-error="${field}"]`) ?? form.querySelector('[data-error="form"]');
-            target.textContent = title;
+            target.textContent = MESSAGES[field]?.[title] ?? 'Nie udało się zapisać. Odśwież stronę i spróbuj ponownie.';
         });
     }
 }

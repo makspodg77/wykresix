@@ -57,7 +57,6 @@ class CategoryController extends AbstractController
         return $this->save($category, $input, Response::HTTP_OK);
     }
 
-
     #[Route('/{id}', methods: ['DELETE'])]
     #[IsGranted(OwnerVoter::OWNER, subject: 'category', statusCode: Response::HTTP_NOT_FOUND)]
     #[IsCsrfTokenValid('category', tokenKey: 'X-CSRF-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
@@ -73,7 +72,7 @@ class CategoryController extends AbstractController
     {
         foreach ($category->getObservations() as $observation) {
             if ($observation->getGrade() > $input->maxScore) {
-                return $this->error('maxScore', 'Maksimum nie może być niższe niż wpisany już wynik.');
+                return $this->error('maxScore', 'lower_than_grade');
             }
         }
 
@@ -98,7 +97,6 @@ class CategoryController extends AbstractController
         ]);
     }
 
-
     private function subject(string $name): Subject
     {
         $name = trim($name);
@@ -114,10 +112,10 @@ class CategoryController extends AbstractController
         return $subject;
     }
 
-    private function error(string $field, string $message): JsonResponse
+    private function error(string $field, string $code): JsonResponse
     {
         return $this->json(
-            ['violations' => [['propertyPath' => $field, 'title' => $message]]],
+            ['violations' => [['propertyPath' => $field, 'title' => $code]]],
             Response::HTTP_UNPROCESSABLE_ENTITY,
         );
     }
