@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use App\Entity\Category;
+use App\Entity\Subject;
 use App\Entity\User;
 use App\Enum\UserRole;
 use App\Tests\DatabaseTestCase;
@@ -44,6 +45,18 @@ class CategoryControllerTest extends DatabaseTestCase
         ];
         yield 'invalid date' => [['testDate' => '01.12.2026'], ['testDate' => 'invalid_date']];
         yield 'score out of range' => [['maxScore' => 0], ['maxScore' => 'out_of_range']];
+    }
+
+    public function testCategoriesShareSubjectInAnyLetterCase(): void
+    {
+        foreach (['język POLSKI', 'JĘZYK polski'] as $subject) {
+            $this->jsonRequestWithToken('POST', '/categories', ['subject' => $subject] + self::VALID);
+            self::assertResponseStatusCodeSame(201);
+        }
+
+        $subjects = $this->em->getRepository(Subject::class)->findAll();
+        self::assertCount(1, $subjects);
+        self::assertSame('Język polski', $subjects[0]->getName());
     }
 
     public function testMaxScoreCannotBeLowerThanSavedGrade(): void

@@ -41,7 +41,7 @@ class Subject
 
     public function setName(string $name): static
     {
-        $this->name = $name;
+        $this->name = mb_ucfirst(mb_strtolower($name));
 
         return $this;
     }

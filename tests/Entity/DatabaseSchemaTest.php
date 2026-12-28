@@ -6,6 +6,7 @@ use App\Entity\Chart;
 use App\Entity\ChartColor;
 use App\Entity\Observation;
 use App\Entity\ResetPasswordRequest;
+use App\Entity\Subject;
 use App\Entity\User;
 use App\Entity\UserRating;
 use App\Enum\ChartType;
@@ -127,6 +128,14 @@ class DatabaseSchemaTest extends DatabaseTestCase
 
         $this->expectException(UniqueConstraintViolationException::class);
         $this->save((new ChartColor())->setChart($chart)->setPosition(0)->setColor('#0b5cab'));
+    }
+
+    public function testSubjectNameIsUniqueInAnyLetterCase(): void
+    {
+        $this->save((new Subject())->setName('Łacina'));
+
+        $this->expectException(UniqueConstraintViolationException::class);
+        $this->save((new Subject())->setName('łACINA'));
     }
 
     public function testUsedSubjectCannotBeDeleted(): void
