@@ -18,7 +18,9 @@
               data-results-form-back-value="{{ path('app_home') }}"
               data-results-form-message-value="Wpisz wynik od 0 do {{ category.maxScore + 0 }}.">
 
-            {% for observation in category.observations|sort((a, b) => a.user.lastName <=> b.user.lastName) %}
+            {# "~" comes after "z", so "ł" sorts after "l". Collator would need the intl extension. #}
+            {% set polish = {'ą': 'a~', 'ć': 'c~', 'ę': 'e~', 'ł': 'l~', 'ń': 'n~', 'ó': 'o~', 'ś': 's~', 'ź': 'z~', 'ż': 'z~~'} %}
+            {% for observation in category.observations|sort((a, b) => a.user.lastName|lower|replace(polish) <=> b.user.lastName|lower|replace(polish)) %}
                 <div class="field-group">
                     <label class="field-label" for="student-{{ observation.user.id }}">{{ observation.user.firstName }} {{ observation.user.lastName }}</label>
                     <input class="field-input" type="number" inputmode="decimal" min="0" max="{{ category.maxScore }}" step="0.01"

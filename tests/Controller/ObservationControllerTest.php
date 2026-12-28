@@ -42,6 +42,22 @@ class ObservationControllerTest extends DatabaseTestCase
         ]], $this->responseData());
     }
 
+    public function testResultsFormSortsStudentsByPolishAlphabet(): void
+    {
+        $category = $this->em->find(Category::class, $this->category->getId());
+        foreach (['Zielińska', 'Śliwa', 'Łukasik', 'Adamska'] as $i => $lastName) {
+            $this->createObservation($category, $this->createUser("uczen$i@szkola.pl", UserRole::Student)->setLastName($lastName));
+        }
+        $this->em->clear();
+
+        $crawler = $this->client->request('GET', '/categories/'.$this->category->getId().'/results');
+
+        self::assertSame(
+            ['Test Adamska', 'Test Łukasik', 'Test Śliwa', 'Ala Użytkownik', 'Jan Użytkownik', 'Test Zielińska'],
+            $crawler->filter('.diagnosis-form label')->each(static fn ($label) => $label->text()),
+        );
+    }
+
     public function testTeacherSavesManyGrades(): void
     {
         $this->jsonRequestWithToken('PUT', $this->path, ['observations' => [$this->ala->getId() => 0, $this->jan->getId() => 20]]);
