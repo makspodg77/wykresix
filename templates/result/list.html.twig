@@ -11,6 +11,12 @@
         <a class="back-link" href="{{ path('app_home') }}">&larr; Powrót</a>
         <h1 class="page-title">{{ category.name }}</h1>
         <p>{{ category.subject.name }}, {{ category.testDate|date('d.m.Y') }}</p>
+        <p>
+            Opinie uczniów:
+            {% for value, label in {SAD: 'smutne', NEUTRAL: 'neutralne', HAPPY: 'zadowolone'} %}
+                {{ label }} {{ category.userRatings|filter(r => r.rating.value == value)|length }}{{ loop.last ? '' : ', ' }}
+            {%- endfor %}
+        </p>
 
         <div data-controller="results-list" data-results-list-url-value="/categories/{{ category.id }}/observations">
             <p class="empty-state" data-results-list-target="message">Ładowanie wyników...</p>

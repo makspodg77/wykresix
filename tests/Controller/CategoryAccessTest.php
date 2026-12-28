@@ -76,6 +76,8 @@ class CategoryAccessTest extends DatabaseTestCase
         yield 'results form' => ['GET', '/categories/{category}/results'];
         yield 'observations' => ['GET', '/categories/{category}/observations'];
         yield 'observations edit' => ['PUT', '/categories/{category}/observations'];
+        yield 'rating form' => ['GET', '/categories/{category}/rating'];
+        yield 'rating save' => ['POST', '/categories/{category}/rating'];
         yield 'chart' => ['GET', '/charts/{chart}'];
         yield 'chart edit' => ['PUT', '/charts/{chart}'];
         yield 'chart delete' => ['DELETE', '/charts/{chart}'];

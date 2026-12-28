@@ -9,3 +9,4 @@ framework:
             - chart
             - observations
             - category
+            - rating

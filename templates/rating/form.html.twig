@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Jak Ci się podobało? {{ category.name }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/rating.css') }}">
+{% endblock %}
+
+{% block body %}
+    <main class="mobile-screen mobile-screen--compact">
+        <a class="back-link" href="{{ path('app_home') }}">&larr; Powrót</a>
+        <h1 class="page-title">Jak Ci się podobało?</h1>
+        <p>{{ category.subject.name }}: {{ category.name }}</p>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success" role="status">{{ message }}</div>
+        {% endfor %}
+
+        <form method="post" action="{{ path('app_rating_save', {id: category.id}) }}" class="rating-form">
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('rating') }}">
+            {% for rating in enum_cases('App\\Enum\\Rating') %}
+                {% set label = {SAD: 'Smutna', NEUTRAL: 'Neutralna', HAPPY: 'Zadowolona'}[rating.value] %}
+                <button type="submit" name="rating" value="{{ rating.value }}" class="rating-btn"
+                        aria-label="{{ label }} buźka" aria-pressed="{{ rating is same as(current) ? 'true' : 'false' }}">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                        <circle cx="24" cy="24" r="21"/>
+                        <path d="M17 18v2M31 18v2"/>
+                        <path d="{{ {SAD: 'M15 34q9-9 18 0', NEUTRAL: 'M15 32h18', HAPPY: 'M15 29q9 9 18 0'}[rating.value] }}"/>
+                    </svg>
+                    {{ label }}
+                </button>
+            {% endfor %}
+        </form>
+    </main>
+{% endblock %}
