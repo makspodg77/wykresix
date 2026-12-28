@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Enum\UserRole;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -190,7 +191,8 @@ class RegistrationControllerTest extends WebTestCase
         self::assertSame(1, $this->em->getRepository(User::class)->count());
     }
 
-    public function testRegisterRequiresTermsPrivacyAndCookiesConsents(): void
+    #[DataProvider('provideConsents')]
+    public function testRegisterRequiresEachConsent(string $missingConsent, string $expectedError): void
     {
         $this->client->request('GET', '/register');
 
@@ -201,12 +203,44 @@ class RegistrationControllerTest extends WebTestCase
             'registration_form[email]' => 'zofia.w@szkola.pl',
             'registration_form[plainPassword][first]' => 'MocneHaslo#2026!',
             'registration_form[plainPassword][second]' => 'MocneHaslo#2026!',
-            'registration_form[acceptTerms]' => false,
-            'registration_form[acceptPrivacy]' => false,
-            'registration_form[acceptCookies]' => false,
+            'registration_form[acceptTerms]' => 'acceptTerms' !== $missingConsent,
+            'registration_form[acceptPrivacy]' => 'acceptPrivacy' !== $missingConsent,
+            'registration_form[acceptCookies]' => 'acceptCookies' !== $missingConsent,
         ]);
 
         self::assertResponseStatusCodeSame(422);
+        self::assertAnySelectorTextContains('.consent-item .field-errors', $expectedError);
+        self::assertSame(0, $this->em->getRepository(User::class)->count());
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string}>
+     */
+    public static function provideConsents(): iterable
+    {
+        yield 'terms' => ['acceptTerms', 'Zaakceptuj regulamin serwisu.'];
+        yield 'privacy' => ['acceptPrivacy', 'Zaakceptuj politykę prywatności.'];
+        yield 'cookies' => ['acceptCookies', 'Zaakceptuj politykę plików cookies.'];
+    }
+
+    public function testRegisterRejectsDifferentPasswords(): void
+    {
+        $this->client->request('GET', '/register');
+
+        $this->client->submitForm('Załóż konto', [
+            'registration_form[role]' => 'STUDENT',
+            'registration_form[firstName]' => 'Zofia',
+            'registration_form[lastName]' => 'Wiśniewska',
+            'registration_form[email]' => 'zofia.w@szkola.pl',
+            'registration_form[plainPassword][first]' => 'MocneHaslo#2026!',
+            'registration_form[plainPassword][second]' => 'InneHaslo#2026!',
+            'registration_form[acceptTerms]' => true,
+            'registration_form[acceptPrivacy]' => true,
+            'registration_form[acceptCookies]' => true,
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertAnySelectorTextContains('.field-errors', 'Podane hasła muszą być identyczne.');
         self::assertSame(0, $this->em->getRepository(User::class)->count());
     }
 }

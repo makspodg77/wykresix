@@ -232,6 +232,28 @@ class AccountDeletionTest extends WebTestCase
         self::assertNotNull($this->em->find(User::class, $studentId));
     }
 
+    public function testDeleteAccountRequiresConfirmation(): void
+    {
+        $student = $this->createUser('uczen4@szkola.pl', UserRole::Student, 'PrawidloweHaslo#1!');
+        $this->em->persist($student);
+        $this->em->flush();
+        $studentId = $student->getId();
+
+        $this->client->loginUser($student);
+        $this->client->request('GET', '/account');
+
+        $this->client->submitForm('Usuń konto wraz z danymi', [
+            'delete_account_form[currentPassword]' => 'PrawidloweHaslo#1!',
+            'delete_account_form[confirmDeletion]' => false,
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertAnySelectorTextContains('.field-errors', 'Potwierdź trwałe usunięcie konta i danych.');
+
+        $this->em->clear();
+        self::assertNotNull($this->em->find(User::class, $studentId));
+    }
+
     private function createUser(string $email, UserRole $role, string $plainPassword): User
     {
         $now = new \DateTimeImmutable();

@@ -130,6 +130,25 @@ class AccountPasswordChangeTest extends WebTestCase
         self::assertSelectorTextContains('.field-group--invalid .field-errors', 'Nowe hasło musi różnić się od aktualnego hasła.');
     }
 
+    public function testChangePasswordRejectsDifferentPasswords(): void
+    {
+        $user = $this->createUser('different@szkola.pl', UserRole::Student, 'StareHaslo#1!');
+        $this->em->persist($user);
+        $this->em->flush();
+
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/account');
+
+        $this->client->submitForm('Zapisz nowe hasło', [
+            'change_password_form[currentPassword]' => 'StareHaslo#1!',
+            'change_password_form[plainPassword][first]' => 'zaq1@WSXcde3',
+            'change_password_form[plainPassword][second]' => 'zaq1@WSXcde4',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertAnySelectorTextContains('.field-errors', 'Podane hasła muszą być identyczne.');
+    }
+
     private function createUser(string $email, UserRole $role, string $plainPassword): User
     {
         $now = new \DateTimeImmutable();

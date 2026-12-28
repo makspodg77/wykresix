@@ -8,11 +8,14 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class ResetPasswordControllerTest extends WebTestCase
 {
+    use ClockSensitiveTrait;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
     private UserPasswordHasherInterface $hasher;
@@ -62,6 +65,7 @@ class ResetPasswordControllerTest extends WebTestCase
 
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
+        self::assertEmailAddressContains($email, 'To', 'maksymilian.p@szkola.pl');
         self::assertSame('Resetowanie hasła w serwisie Wykresix', $email->getSubject());
 
         $htmlBody = (string) $email->getHtmlBody();
@@ -107,6 +111,27 @@ class ResetPasswordControllerTest extends WebTestCase
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.alert-danger', 'Link do resetowania hasła jest nieprawidłowy.');
+    }
+
+    public function testResetLinkExpiresAfterOneHour(): void
+    {
+        $this->em->persist($this->createUser('maksymilian.p@szkola.pl', UserRole::Student, 'StareHaslo#1!'));
+        $this->em->flush();
+
+        $this->client->request('GET', '/reset-password');
+        $this->client->submitForm('Wyślij link', [
+            'reset_password_request_form[email]' => 'maksymilian.p@szkola.pl',
+        ]);
+        self::consumeQueuedMessages();
+        self::assertSame(1, preg_match('#/reset-password/reset/[^"\s<]+#', (string) self::getMailerMessage()->getHtmlBody(), $matches));
+
+        self::mockTime('+61 minutes');
+
+        $this->client->request('GET', $matches[0]);
+        $this->client->followRedirect();
+        self::assertResponseRedirects('/reset-password');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'Link w Twoim e-mailu wygasł.');
     }
 
     public function testForgotPasswordRejectsInvalidEmailFormat(): void
