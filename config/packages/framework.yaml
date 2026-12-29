@@ -7,6 +7,11 @@ framework:
     # Note that the session will be started ONLY if you read or write from it.
     session:
         isolate_attributes: true
+        cookie_lifetime: 900
+        cookie_secure: true
+        cookie_httponly: true
+        cookie_samesite: lax
+        gc_maxlifetime: 900
 
     #esi: true
     #fragments: true
@@ -14,3 +19,5 @@ framework:
 when@test:
     framework:
         test: true
+        session:
+            cookie_secure: false

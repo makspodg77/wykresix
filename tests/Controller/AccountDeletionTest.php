@@ -224,4 +224,23 @@ class AccountDeletionTest extends DatabaseTestCase
         $this->em->clear();
         self::assertNotNull($this->em->find(User::class, $studentId));
     }
+
+    public function testDeleteAccountRejectsRequestWithoutCsrfToken(): void
+    {
+        $student = $this->createUserWithPassword('csrf-delete@szkola.pl', UserRole::Student, 'PrawidloweHaslo#1!');
+        $studentId = $student->getId();
+
+        $this->client->loginUser($student);
+        $this->client->request('POST', '/account/delete', [
+            'delete_account_form' => [
+                'currentPassword' => 'PrawidloweHaslo#1!',
+                'confirmDeletion' => '1',
+            ],
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+
+        $this->em->clear();
+        self::assertNotNull($this->em->find(User::class, $studentId));
+    }
 }
