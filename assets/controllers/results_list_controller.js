@@ -1,11 +1,13 @@
 import { Controller } from '@hotwired/stimulus';
+import { fetchJson } from '../json_fetch.js';
 
 export default class extends Controller {
     static targets = ['message', 'table', 'rows'];
     static values = { url: String };
 
     async connect() {
-        const response = await fetch(this.urlValue, { headers: { Accept: 'application/json' } });
+        const response = await fetchJson(this.urlValue);
+        if (!response) return;
         if (!response.ok) {
             this.messageTarget.textContent = 'Nie udało się pobrać wyników. Odśwież stronę.';
             return;

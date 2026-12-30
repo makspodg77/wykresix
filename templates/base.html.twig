@@ -19,7 +19,10 @@
         <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
-    <body>
+    <body
+        data-login-url="{{ path('app_login') }}"
+        {% if app.user %}data-session-refresh-url="{{ path('app_session_refresh') }}"{% endif %}
+    >
         <div class="app-viewport">
             {% block topbar %}
                 {% if app.user %}
@@ -40,6 +43,11 @@
             {% endblock %}
 
             {% block body %}{% endblock %}
+            {% if app.user %}
+                <form hidden id="session-refresh-form">
+                    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('session_refresh') }}">
+                </form>
+            {% endif %}
         </div>
     </body>
 </html>

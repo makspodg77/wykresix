@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { generateCsrfToken } from './csrf_protection_controller.js';
+import { fetchJson } from '../json_fetch.js';
 
 export default class extends Controller {
     static targets = ['error'];
@@ -21,16 +21,14 @@ export default class extends Controller {
         });
         if (!valid) return;
 
-        generateCsrfToken(this.element);
-        const response = await fetch(this.urlValue, {
+        const response = await fetchJson(this.urlValue, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
-                Accept: 'application/json',
-                'X-CSRF-Token': this.element.elements._csrf_token.value,
             },
             body: JSON.stringify({ observations }),
-        });
+        }, this.element);
+        if (!response) return;
 
         if (response.ok) {
             window.location.href = this.backValue;

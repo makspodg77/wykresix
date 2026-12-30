@@ -10,3 +10,4 @@ framework:
             - observations
             - category
             - rating
+            - session_refresh

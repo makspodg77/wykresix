@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { generateCsrfToken } from './csrf_protection_controller.js';
+import { fetchJson } from '../json_fetch.js';
 
 const MESSAGES = {
     name: { blank: 'Podaj nazwę diagnozy.', too_long: 'Nazwa może mieć maksymalnie 100 znaków.' },
@@ -19,23 +19,20 @@ export default class extends Controller {
         event.preventDefault();
         const form = this.element;
         form.querySelectorAll('[data-error]').forEach((p) => (p.textContent = ''));
-        generateCsrfToken(form);
 
-        const fields = form.elements;
-        const response = await fetch(this.urlValue, {
+        const response = await fetchJson(this.urlValue, {
             method: this.methodValue,
             headers: {
                 'Content-Type': 'application/json',
-                Accept: 'application/json',
-                'X-CSRF-Token': fields._csrf_token.value,
             },
             body: JSON.stringify({
-                name: fields.name.value,
-                subject: fields.subject.value,
-                testDate: fields.testDate.value,
-                maxScore: fields.maxScore.value === '' ? null : Number(fields.maxScore.value),
+                name: form.elements.name.value,
+                subject: form.elements.subject.value,
+                testDate: form.elements.testDate.value,
+                maxScore: form.elements.maxScore.value === '' ? null : Number(form.elements.maxScore.value),
             }),
-        });
+        }, form);
+        if (!response) return;
 
         if (response.ok) {
             window.location.href = this.backValue;

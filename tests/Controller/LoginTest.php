@@ -8,6 +8,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class LoginTest extends DatabaseTestCase
 {
+    public function testLoginShowsExpiredSessionMessage(): void
+    {
+        $this->client->request('GET', '/login?session_expired=1');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('[role="alert"]', 'Sesja wygasła. Zaloguj się ponownie.');
+    }
+
     private const PASSWORD = 'zaq1@WSXcde3';
 
     #[DataProvider('provideRoles')]
